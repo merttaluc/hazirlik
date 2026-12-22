@@ -1437,5 +1437,13 @@ var I18N_EN = {
 "Görünüşe göre hava iyi. Yine de gökyüzünü ara ara kontrol et.": "The weather looks good. Still, check the sky now and then.",
 "Hava bozulma uyarısı": "Weather warning",
 "Senin gözlemlerin (bulut, rüzgâr, gök gürültüsü)": "Your observations (clouds, wind, thunder)",
-"Yol gösterir; hava tahmini değildir": "A guide, not a forecast"
+"Yol gösterir; hava tahmini değildir": "A guide, not a forecast",
+"GÖZLEMLE FIRTINA UYARISI · İNTERNETSİZ": "STORM WARNING BY OBSERVATION · OFFLINE",
+"Gökyüzünde gördüklerine dokun, ne yapacağını söylesin": "Tap what you see in the sky and get advice",
+"Gökyüzüne bak, gördüklerine dokun": "Look at the sky, tap what you see",
+"Gözlemle fırtına uyarısı": "Storm warning by observation",
+"Bulut türleri ne anlatır?": "What do cloud types tell you?",
+"Bu bir hava tahmini değildir; dağcı ve denizcilerin kullandığı gözlem işaretlerine dayanır. Rüzgâr şiddeti için": "This is not a forecast; it is based on the observation signs used by mountaineers and sailors. For wind strength see",
+"Gök & hava › Bofor ölçeği": "Sky & weather › Beaufort scale",
+"Sürüm #": "Version #"
 };

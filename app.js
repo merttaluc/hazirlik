@@ -80,7 +80,8 @@
     moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
     book: 'M4 4h7v16H4zM13 4h7v16h-7z',
     chev: 'M9 6l6 6-6 6',
-    map: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14'
+    map: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',
+    cloud: 'M7 17h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 10a3.5 3.5 0 0 0 1 7zM11 19l-2 3M15 19l-2 3'
   };
   function ic(name, size) { return '<svg class="i" aria-hidden="true" viewBox="0 0 24 24"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + '><path d="' + I[name] + '"/></svg>'; }
 
@@ -89,6 +90,7 @@
   var FILE_MODE = location.protocol === 'file:';
   var IN_FRAME = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
 
+  var VER = '1.7';
   // ---------- Kalıcı durum ----------
   var S = {
     pos: store.get('pos', null),       // son GPS konumu
@@ -251,6 +253,7 @@
     return t;
   }
   function isTarget(w, t) { return !!t && Math.abs(w.lat - t.lat) < 1e-7 && Math.abs(w.lon - t.lon) < 1e-7; }
+  var WX_ICON = '<span style="width:36px;height:36px;border-radius:10px;background:#1B3346;color:#7CC4FF;display:flex;align-items:center;justify-content:center;flex:none">' + '<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 10a3.5 3.5 0 0 0 1 7zM11 19l-2 3M15 19l-2 3"/></svg></span>';
   var TA_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="flex:none"><rect x="1" y="1" width="22" height="22" rx="4" fill="#1F8F4E"/><circle cx="8" cy="8" r="2.2" fill="#fff"/><circle cx="16" cy="8" r="2.2" fill="#fff"/><path d="M4.5 19v-4.5a3.5 3.5 0 0 1 7 0V19M12.5 19v-4.5a3.5 3.5 0 0 1 7 0V19" fill="#fff"/></svg>';
   function assemblyAreas() { return store.get('wps', []).filter(function (w) { return w.kind === 'toplanma'; }); }
   function nearestAssembly() {
@@ -463,7 +466,7 @@
   // ---------- Gezinme ----------
   var NAV = [
     ['home', 'Ana', 'home'], ['ilk', 'İlk yardım', 'aid'], ['afet', 'Afet rehberi', 'quake'], ['harita', 'Harita', 'map'], ['konum', 'Konum & pusula', 'pin'],
-    ['mors', 'Mors & sinyal', 'morse'], ['telsiz', 'Telsiz', 'radio'], ['gok', 'Gök & hava', 'sky'], ['yasam', 'Hayatta kalma', 'fire'],
+    ['mors', 'Mors & sinyal', 'morse'], ['telsiz', 'Telsiz', 'radio'], ['hava', 'Hava bozuyor mu?', 'cloud'], ['gok', 'Gök & hava', 'sky'], ['yasam', 'Hayatta kalma', 'fire'],
     ['canta', 'Çantam & plan', 'bag'], ['araclar', 'Araçlar', 'tool'], ['ara', 'Ara', 'search']
   ];
   var TABS = [['home', 'Ana', 'home'], ['rehber', 'Rehber', 'book'], ['harita', 'Harita', 'map'], ['konum', 'Konum', 'pin'], ['araclar', 'Araçlar', 'tool'], ['ara', 'Ara', 'search']];
@@ -488,6 +491,7 @@
       ['konum', 'Konum & pusula', 'GPS, MGRS, hedefe yön', 'pin', '#9FC3E8'],
       ['mors', 'Mors & sinyal', 'Fener, ses, ekran', 'morse', '#F5A524'],
       ['telsiz', 'Telsiz', 'Frekans, Mayday, fonetik', 'radio', '#B9A4FF'],
+      ['hava', 'Hava bozuyor mu?', 'Gözlemle fırtına uyarısı', 'cloud', '#7CC4FF'],
       ['gok', 'Gök & hava', 'Güneş, ay, rüzgâr, bulut', 'sky', '#5FD3C6'],
       ['yasam', 'Hayatta kalma', 'Su, ateş, barınak, yön', 'fire', '#F08A5D'],
       ['canta', 'Çantam & plan', 'Liste, tıbbi kart, aile', 'bag', '#5FD39A'],
@@ -504,6 +508,7 @@
         '<p class="mute small">Ekran ve fener SOS ritminde yanıp söner, ekranda konumun büyük yazılır. İstersen siren de çalar.</p></div>' +
         '<div class="call"><a class="callbtn" href="tel:112">112<span>Tüm acil durumlar</span></a><a class="callbtn" href="tel:114">114<span>Zehir danışma</span></a></div></section>' +
         '<a class="row" id="tacard" href="#konum" style="margin-top:12px;border-color:#1F5A38;background:#12201A">' + TA_ICON.replace('width="22" height="22"', 'width="36" height="36"') + '<span class="grow"><b>Toplanma alanım</b><small id="tainfo">Henüz kaydetmedin. Dokun ve resmi alanını ekle.</small></span>' + ic('chev') + '</a>' +
+        '<a class="row" href="#hava" style="margin-top:8px;border-color:#2B4A63;background:#101A22">' + WX_ICON + '<span class="grow"><b>Hava bozuyor mu?</b><small>Gökyüzüne bak, gördüklerine dokun</small></span>' + ic('chev') + '</a>' +
         '<h2>Modüller</h2><div class="grid">' + mods.map(function (x) {
           return '<a class="tile" href="#' + x[0] + '"><span class="ic" style="color:' + x[4] + '">' + ic(x[3]) + '</span><b>' + x[1] + '</b><small>' + x[2] + '</small></a>';
         }).join('') + '</div>' +
@@ -513,7 +518,7 @@
         '<div class="card stat"><div class="k">AY <span class="tag">HESAP</span></div><div class="v">%' + Math.round(m.fraction * 100) + '</div><div class="small mute">' + Hesap.moonName(m.phase) + '</div></div>' +
         '<div class="card stat"><div class="k">KONUM <span class="tag sensor">GPS</span></div><div class="v small" id="hpos" style="font-size:1em">—</div><div class="small mute" id="hposa"></div></div>' +
         '</div>' +
-        '<p class="src">Bu bilgilerin hiçbiri internetten gelmez: güneş ve ay formülle hesaplanır, konum uydudan alınır. <a href="#hakkinda">Nasıl çalışır?</a></p>',
+        '<p class="src">Sürüm ' + VER + ' · <span>Bu bilgilerin hiçbiri internetten gelmez: güneş ve ay formülle hesaplanır, konum uydudan alınır. <a href="#hakkinda">Nasıl çalışır?</a></span></p>',
       bind: function () {
         $('#sosbtn').onclick = openSOS;
         $('#tacard').onclick = function (e) { var n = nearestAssembly(); if (n) store.set('target', { name: n.w.name, lat: n.w.lat, lon: n.w.lon }); else { e.preventDefault(); location.hash = 'konum'; setTimeout(function () { var t = document.getElementById('toplanma'); if (t) t.scrollIntoView(); }, 50); } };
@@ -549,6 +554,7 @@
     }).join('') +
       '<a class="row" href="#mors"><span class="dot" style="background:#F5A524"></span><span class="grow"><b>Mors & sinyal</b><small>Çevirici, alfabe, yer-hava işaretleri</small></span>' + ic('chev') + '</a>' +
       '<a class="row" href="#telsiz"><span class="dot" style="background:#B9A4FF"></span><span class="grow"><b>Telsiz</b><small>Frekanslar, Mayday, NATO fonetik</small></span>' + ic('chev') + '</a>' +
+      '<a class="row" href="#hava"><span class="dot" style="background:#7CC4FF"></span><span class="grow"><b>Hava bozuyor mu?</b><small>Gözlemle fırtına uyarısı</small></span>' + ic('chev') + '</a>' +
       '<a class="row" href="#gok"><span class="dot" style="background:#5FD3C6"></span><span class="grow"><b>Gök & hava</b><small>Güneş, ay, Bofor, bulutlar</small></span>' + ic('chev') + '</a>' +
       '<a class="row" href="#canta"><span class="dot" style="background:#5FD39A"></span><span class="grow"><b>Çantam & plan</b><small>Deprem çantası, tıbbi kart, aile planı</small></span>' + ic('chev') + '</a>' +
       '</div>' };
@@ -1108,6 +1114,7 @@
       '<path d="M50 10 A40 40 0 0 ' + (waxing ? 1 : 0) + ' 50 90 A' + rx + ' 40 0 0 ' + (lit > 0.5 ? (waxing ? 1 : 0) : (waxing ? 0 : 1)) + ' 50 10z" fill="#F1E9C9"/></svg>';
     return {
       html: header('Gök & hava', 'HESAPLAMALAR · ' + h.src.toLocaleUpperCase('tr'), 'home') +
+        '<a class="row" href="#hava" style="margin-bottom:12px;border-color:#2B4A63;background:#101A22">' + WX_ICON + '<span class="grow"><b>Hava bozuyor mu?</b><small>Gökyüzünde gördüklerine dokun, ne yapacağını söylesin</small></span>' + ic('chev') + '</a>' +
         '<div class="grid">' + [['Şafak (alacakaranlık)', t.dawn], ['Gün doğumu', t.sunrise], ['Öğle (güneş güneyde)', t.noon], ['Gün batımı', t.sunset], ['Karanlık', t.dusk]].map(function (x) {
           return '<div class="card stat"><div class="k">' + x[0] + '</div><div class="v">' + hm(x[1]) + '</div></div>'; }).join('') +
         '<div class="card stat"><div class="k">Gün uzunluğu</div><div class="v" style="font-size:1.1em">' + dayLen + '</div></div></div>' +
@@ -1115,10 +1122,6 @@
         '<div><div class="eyebrow">AY <span class="tag">HESAP</span></div><h3 style="font-size:1.3em">' + Hesap.moonName(m.phase) + ' · %' + Math.round(lit * 100) + '</h3>' +
         '<p class="mute small">Dolunay: ' + dstr(np.full) + '<br>Yeni ay: ' + dstr(np.nw) + '</p><p class="mute small" style="margin-top:4px">Dolunay gecesi araziyi aydınlatır; yeni ayda yıldızlar en iyi görünür.</p></div></div>' +
         '<p class="src" style="margin-top:8px"><span>Saatler, tarih ve konumdan astronomik formülle cihazda hesaplanır (±1–2 dk).</span> <span>Konum:</span> <span>' + esc(h.src) + '</span> · <a href="#konum">değiştir</a></p>' +
-        '<h2 id="basinc">Hava bozuyor mu? <span class="tag">GÖZLEM</span></h2>' +
-        '<div class="card"><p class="small mute">Ölçüm gerekmez. Gökyüzüne ve çevrene bak, gördüklerine dokun; uygulama ne yapman gerektiğini söyler.</p>' +
-        '<div id="wxres" style="margin:12px 0" aria-live="polite"></div><div class="list" id="wxlist"></div>' +
-        '<div class="btns" style="margin-top:10px"><button class="btn" id="wxclr">Temizle</button></div></div>' +
         '<h2>Bulutlardan hava tahmini</h2><div class="list">' + CLOUDS.map(function (c) { return '<div class="row"><span class="grow"><b>' + esc(c[0]) + '</b><small>' + esc(c[1]) + '</small></span></div>'; }).join('') + '</div>' +
         '<h2>Bofor rüzgâr ölçeği · gözle tahmin</h2><div class="card" style="padding:4px 12px"><div class="scroll"><table><thead><tr><th>Bofor</th><th>Knot</th><th>Ad</th><th>Denizde ve karada görünüm</th></tr></thead><tbody>' +
         BEAUFORT.map(function (b) { var c = b[0] <= 3 ? '#5FD39A' : b[0] <= 5 ? '#FFD166' : b[0] <= 7 ? '#F08A5D' : '#FF7A7A'; return '<tr><td><span class="mono" style="display:inline-block;min-width:30px;text-align:center;border-radius:6px;padding:2px 6px;background:' + c + ';color:#0E1110;font-weight:800">' + b[0] + '</span></td><td class="mono">' + b[1] + '</td><td>' + b[2] + '</td><td class="mute">' + b[3] + '</td></tr>'; }).join('') +
@@ -1126,7 +1129,18 @@
         '<div class="btns" style="margin-top:14px"><a class="btn" href="#deniz">Deniz rehberleri: denize adam düştü, seyir ışıkları, harita okuma</a></div>' +
         '<h2>IALA-A şamandıralar (Türkiye)</h2><div class="grid">' +
         [['#E5484D', 'Kırmızı · iskele', 'Limana girerken solunda bırak'], ['#3FB97A', 'Yeşil · sancak', 'Limana girerken sağında bırak'], ['#FFD166', 'Sarı-siyah · kardinal', 'Tehlikenin tepedeki konilerin gösterdiği yönünden geç'], ['#E5484D', 'Siyah-kırmızı · ayrık tehlike', 'Etrafında tehlike; uzak dur']].map(function (b) {
-          return '<div class="card"><span class="dot" style="background:' + b[0] + ';width:16px;height:16px;display:inline-block"></span><h3 style="margin-top:6px">' + b[1] + '</h3><p class="small mute">' + b[2] + '</p></div>'; }).join('') + '</div>',
+          return '<div class="card"><span class="dot" style="background:' + b[0] + ';width:16px;height:16px;display:inline-block"></span><h3 style="margin-top:6px">' + b[1] + '</h3><p class="small mute">' + b[2] + '</p></div>'; }).join('') + '</div>'
+    };
+  };
+
+  V.hava = function () {
+    return {
+      html: header('Hava bozuyor mu?', 'GÖZLEMLE FIRTINA UYARISI · İNTERNETSİZ', 'home') +
+                '<div class="card"><p class="small mute">Ölçüm gerekmez. Gökyüzüne ve çevrene bak, gördüklerine dokun; uygulama ne yapman gerektiğini söyler.</p>' +
+        '<div id="wxres" style="margin:12px 0" aria-live="polite"></div><div class="list" id="wxlist"></div>' +
+        '<div class="btns" style="margin-top:10px"><button class="btn" id="wxclr">Temizle</button></div></div>' +
+        '<h2>Bulut türleri ne anlatır?</h2><div class="list">' + CLOUDS.map(function (c) { return '<div class="row"><span class="grow"><b>' + esc(c[0]) + '</b><small>' + esc(c[1]) + '</small></span></div>'; }).join('') + '</div>' +
+        '<p class="src">Bu bir hava tahmini değildir; dağcı ve denizcilerin kullandığı gözlem işaretlerine dayanır. Rüzgâr şiddeti için <a href="#gok">Gök & hava › Bofor ölçeği</a>.</p>',
       bind: function () {
         // Hava bozulma işaretleri: [metin, puan]; kesin fırtına işaretleri 'f' ile
         var SIGNS = [
@@ -1308,7 +1322,7 @@
         ['Koordinat dönüşümü (UTM, MGRS)', 'WGS84 formülleri', 'Çok yüksek'], ['Rehberler', 'Uygulamanın içine gömülü metinler', 'Kaynakları her sayfada yazılı'], ['Hava bozulma uyarısı', 'Senin gözlemlerin (bulut, rüzgâr, gök gürültüsü)', 'Yol gösterir; hava tahmini değildir'], ['Harita', 'Natural Earth verisi, uygulamaya gömülü', 'Genel yönelim için; patika ve sokak yok'], ['Afet toplanma alanları', 'Senin kaydettiğin noktalar', 'Resmi liste yalnızca e-Devlet sorgusunda; Konum › Afet toplanma alanlarım bölümünden ekle'], ['Hava tahmini', '—', 'İnternetsiz mümkün değil']].map(function (r) { return '<tr><td><b>' + r[0] + '</b></td><td class="mute">' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') +
       '</tbody></table></div></div>' +
       '<h2>Önemli</h2><div class="note">Bu uygulama bir başvuru kaynağıdır; ilk yardım eğitiminin, resmi uyarıların ve seyir haritalarının yerini tutmaz. Mümkün olan her durumda 112’yi ara. Bir ilk yardım kursuna katılmak en iyi hazırlıktır.</div>' +
-      '<h2>Kaynaklar</h2><div class="card small mute"><p>İlk yardım: ' + SRC_ILK + '</p><p style="margin-top:6px">Afet: ' + SRC_AFET + '</p><p style="margin-top:6px">Yer-hava işaretleri: ICAO Ek 12. Bofor ölçeği: Dünya Meteoroloji Örgütü. Şamandıralar: IALA A bölgesi.</p><p style="margin-top:6px">Harita verisi: Natural Earth (kamu malı). İlçe sınırları: © OpenStreetMap katkıcıları, ODbL 1.0 (geoBoundaries üzerinden).</p><p style="margin-top:6px">Sürüm 1.6 · Hesap yok, sunucu yok, takip yok.</p></div>' };
+      '<h2>Kaynaklar</h2><div class="card small mute"><p>İlk yardım: ' + SRC_ILK + '</p><p style="margin-top:6px">Afet: ' + SRC_AFET + '</p><p style="margin-top:6px">Yer-hava işaretleri: ICAO Ek 12. Bofor ölçeği: Dünya Meteoroloji Örgütü. Şamandıralar: IALA A bölgesi.</p><p style="margin-top:6px">Harita verisi: Natural Earth (kamu malı). İlçe sınırları: © OpenStreetMap katkıcıları, ODbL 1.0 (geoBoundaries üzerinden).</p><p style="margin-top:6px">Sürüm ' + VER + ' · Hesap yok, sunucu yok, takip yok.</p></div>' };
   };
 
   V.ara = function () {
@@ -1316,7 +1330,7 @@
       html: header('Ara', 'TÜM REHBERLERDE · İNTERNETSİZ') + '<label for="q" style="margin-top:0">Ne arıyorsun?</label><input id="q" type="search" placeholder="Örn: nefes almıyor, yanık, su, deprem, kuzey" autocomplete="off" value="' + esc(store.get('q', '')) + '"><div class="list" id="res" style="margin-top:12px"></div>',
       bind: function () {
         var pages = [['mors', 'Mors çevirici ve sinyaller', 'mors sos isik fener ayna dudük yer hava isaretleri helikopter', 'morse signal light mirror whistle ground air helicopter'], ['telsiz', 'Telsiz frekansları', 'telsiz frekans kanal 16 mayday pan nato fonetik pmr cb amator', 'radio frequency channel phonetic ham'],
-          ['konum', 'Konum ve pusula', 'gps koordinat mgrs utm pusula kuzey isaret noktasi kayboldum', 'location coordinates compass north waypoint lost'], ['gok', 'Gök ve hava', 'gunes ay dolunay gun batimi bofor ruzgar bulut hava sakandira deniz', 'sun moon sunset sunrise beaufort wind cloud weather buoy sea'], ['canta', 'Çantam ve plan', 'canta deprem cantasi liste su stok tibbi kart kan grubu aile plan bulusma', 'bag kit checklist water stock medical card blood family plan meeting'], ['araclar', 'Araçlar', 'fener siren dudük kirmizi isik gece modu yedek', 'flashlight torch siren whistle red light night mode backup language english'], ['harita', 'Çevrimdışı harita', 'harita il sehir iz kaydi gpx geri donus', 'map province city track record gpx return']];
+          ['konum', 'Konum ve pusula', 'gps koordinat mgrs utm pusula kuzey isaret noktasi kayboldum', 'location coordinates compass north waypoint lost'], ['gok', 'Gök ve hava', 'gunes ay dolunay gun batimi bofor ruzgar bulut hava sakandira deniz', 'sun moon sunset sunrise beaufort wind cloud weather buoy sea'], ['canta', 'Çantam ve plan', 'canta deprem cantasi liste su stok tibbi kart kan grubu aile plan bulusma', 'bag kit checklist water stock medical card blood family plan meeting'], ['araclar', 'Araçlar', 'fener siren dudük kirmizi isik gece modu yedek', 'flashlight torch siren whistle red light night mode backup language english'], ['hava', 'Hava bozuyor mu?', 'hava bozuyor firtina simsek gok gurultusu bulut ruzgar yagmur', 'weather storm thunder lightning cloud wind rain'], ['harita', 'Çevrimdışı harita', 'harita il sehir iz kaydi gpx geri donus', 'map province city track record gpx return']];
         function run() {
           var q = norm($('#q').value.trim()); store.set('q', $('#q').value);
           var res = $('#res'); if (!q) { res.innerHTML = '<p class="mute small">Belirti, durum ya da konu yaz.</p>'; return; }
@@ -1348,7 +1362,7 @@
     var needGPS = /^(home|konum|telsiz|harita)$/.test(r);
     if (!needGPS && ov.hidden && !store.get('rec', false)) stopGPS();
     $('#main').innerHTML = view.html;
-    var tabR = r.indexOf('g-') === 0 || /^(ilk|afet|yasam|deniz|mors|telsiz|gok|canta|hakkinda)$/.test(r) ? 'rehber' : r;
+    var tabR = r.indexOf('g-') === 0 || /^(ilk|afet|yasam|deniz|mors|telsiz|gok|hava|canta|hakkinda)$/.test(r) ? 'rehber' : r;
     $$('#tabs a, #side a').forEach(function (a) {
       var ar = a.getAttribute('data-r'), on = ar === r || (a.parentNode.id === 'tabs' && ar === tabR) || (a.parentNode.id === 'side' && r.indexOf('g-') === 0 && ar === (GUIDES.filter(function (x) { return 'g-' + x.id === r; })[0] || {}).cat);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
