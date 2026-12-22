@@ -1,4 +1,36 @@
-# 2027 Dijital Planlayıcı
+# Planlayıcı
+
+Telefonda, tablette ve bilgisayarda açılan, internetsiz çalışan planlayıcı uygulaması.
+Yazdıkların yalnızca cihazında saklanır: hesap yok, sunucu yok, takip yok.
+
+## Uygulama
+- **Ana sayfa:** bugünün öncelikleri, 12 ayın aylık/haftalık/alışkanlık/bütçe düğmeleri, yaklaşan özel günler
+- **Kenar sekmeleri:** sağda aylar, solda Bugün, Yıl, Hedefler, Alışkanlık, Ruh hali, Finans, Sağlık, Listeler, Notlar, Ayarlar
+  (telefonda üstte ve altta kayan şeritler)
+- **Gün:** öncelikler, ruh hali, su takibi, uyku, şükran, 06:00–23:00 saat planı, yapılacaklar, notlar
+- **Hafta:** 7 gün (yazdığın not aylık takvimde de görünür), haftanın odağı, öncelikler, alışkanlık işaretleme
+- **Ay:** takvimde notlar, tatiller, ruh hali ve yapılacak sayısı; önemliler, hedefler, yapılacaklar
+- **Alışkanlık:** 10 alışkanlık × ayın günleri, otomatik sayım; ruh hali satırı
+- **Yıllık ruh hali:** günlük sayfada seçtiğin ruh hali yıl tablosunu kendiliğinden boyar
+- **Bütçe:** gelir, gider, birikim; toplamlar ve kategori dağılımı kendiliğinden hesaplanır; yıllık özet
+- **Sağlık:** bilgiler, randevular, ilaçlar, kilo grafiği, egzersiz
+- **Listeler:** film, dizi, kitap, podcast (yıldızlı puan), gezilecek yerler, alışveriş, istek, ödev/sınav, borç
+- **Notlar**, **hedefler**, **vizyon ve kendime mektup**, **özel günler**
+- **Ayarlar:** 8 renk, yıl seçimi, yedek indir/yükle, PDF sürümleri
+
+Kullanmak için klasörü bir **https** adresinden aç (GitHub Pages gibi), sonra:
+iPhone/iPad'de Safari › Paylaş › *Ana Ekrana Ekle*, Android'de Chrome › ⋮ › *Uygulamayı yükle*.
+Bir kez açıldıktan sonra internetsiz çalışır. Bilgisayarda denemek için:
+
+    cd hazirlik && python3 -m http.server 8000
+    # tarayıcıda: http://localhost:8000/planlayici/
+
+Dosyalar: `index.html`, `stil.css`, `uygulama.js` (bütün ekranlar), `sw.js` (internetsiz önbellek;
+dosya değişince `CACHE` sürümünü artır), `manifest.webmanifest`, `ikon-*.png`.
+
+---
+
+# 2027 PDF Planlayıcı (GoodNotes / Notability için)
 
 Tablette yatay açılan, bağlantılı (tıklanabilir) bir PDF planlayıcı. Türkçe, 515 sayfa, 8 renk.
 
