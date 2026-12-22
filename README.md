@@ -24,6 +24,7 @@ Tarayıcıda http://localhost:8000 adresini aç.
 - `data.js`: tüm rehber içerikleri (düzenlemesi kolay)
 - `hesap.js`: güneş/ay hesapları, UTM/MGRS dönüşümleri
 - `harita-veri.js`: Natural Earth (kamu malı) harita verisi
+- `ilce-veri.js`: ilçe sınırları, © OpenStreetMap katkıcıları, ODbL 1.0
 - `i18n-en.js`: İngilizce çeviriler
 - `dugum.js`: düğüm çizimleri
 - `qr.js`: QR kod üretici (MIT lisansı, Kazuhiko Arase)
@@ -36,6 +37,12 @@ Tarayıcıda http://localhost:8000 adresini aç.
 - Mikrofonla mors dinleyip çözme (deneysel)
 - 46 rehber konusu (23 ilk yardım, 13 afet, 10 hayatta kalma)
 - iPhone: sessiz moddayken de ses, ekranı açık tutma, ilk açılışta "Ana Ekrana Ekle" rehberi
+
+## Sürüm 1.4'te eklenenler
+- Haritada 973 ilçenin sınırları ve adları
+- Gündüz görünümü (basılı harita gibi açık renkler, varsayılan) ve gece görünümü
+- Yazılar artık üst üste binmiyor; önemli olan önce yazılıyor
+- İlçe verisi: © OpenStreetMap katkıcıları, ODbL 1.0 (geoBoundaries üzerinden)
 
 ## Sürüm 1.3'te eklenenler
 - Harita: ana yollar, demiryolları, şehir yerleşim alanları, dağ zirveleri, dağ sıraları, deniz adları, gösterge, kuzey işareti

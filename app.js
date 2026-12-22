@@ -879,7 +879,7 @@
         '<div class="mapwrap" id="mapwrap"><canvas id="map" aria-label="Çevrimdışı harita. Sürükle, iki parmakla yakınlaştır, bir noktaya dokun." role="img"></canvas>' +
         '<div class="mapbtns"><button class="iconbtn" id="zin" aria-label="Yakınlaştır">+</button><button class="iconbtn" id="zout" aria-label="Uzaklaştır">−</button><button class="iconbtn" id="zme" aria-label="Konumuma git">' + ic('pin') + '</button></div>' +
         '<div class="mapnorth" aria-hidden="true">▲<br>' + Hesap.L().N + '</div><div class="mapscale" id="mapscale"><span></span></div><div class="mapme" id="mapme" style="display:none"></div></div>' +
-        '<div class="btns" style="margin-top:8px"><button class="pill" id="leg" aria-expanded="false">Gösterge</button><a class="pill" href="#g-harita-okuma" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)">Harita nasıl okunur?</a><button class="pill" id="gfmt">' + (store.get('gridfmt', 'dms') === 'dms' ? 'Izgara: derece-dakika-saniye (38°28′48″)' : 'Izgara: ondalık derece (38.480°)') + '</button></div>' +
+        '<div class="btns" style="margin-top:8px"><button class="pill" id="leg" aria-expanded="false">Gösterge</button><button class="pill" id="mtheme">' + (store.get('maptheme', 'gunduz') === 'gunduz' ? 'Gece görünümü' : 'Gündüz görünümü') + '</button><a class="pill" href="#g-harita-okuma" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)">Harita nasıl okunur?</a><button class="pill" id="gfmt">' + (store.get('gridfmt', 'dms') === 'dms' ? 'Izgara: derece-dakika-saniye (38°28′48″)' : 'Izgara: ondalık derece (38.480°)') + '</button></div>' +
         '<div class="card legend" id="legend" hidden>' + [
           ['<circle cx="12" cy="12" r="6" fill="#7CC4FF" stroke="#0E1110" stroke-width="2"/>', 'Sen (halka: konumun kesinliği)'],
           ['<path d="M12 18 5 5h14z" fill="#B9A4FF"/>', 'Kayıtlı işaret noktası'], ['<path d="M12 18 5 5h14z" fill="#5FD39A"/>', 'Hedef (kesik yeşil çizgi: hedefe doğru)'],
@@ -887,7 +887,7 @@
           ['<path d="M2 12h20" stroke="#E0913A" stroke-width="3"/>', 'Otoyol / ana yol'], ['<path d="M2 12h20" stroke="#B8925E" stroke-width="2"/>', 'Diğer yol'],
           ['<path d="M2 12h20" stroke="#8B9690" stroke-width="2" stroke-dasharray="5 3"/>', 'Demiryolu'], ['<rect x="3" y="5" width="18" height="14" fill="rgba(201,150,80,.45)"/>', 'Şehir yerleşim alanı'],
           ['<path d="M2 14c5-6 9 4 20-4" stroke="#2C5A78" stroke-width="2" fill="none"/>', 'Nehir'], ['<rect x="3" y="5" width="18" height="14" fill="#16303F"/>', 'Göl'],
-          ['<path d="M2 12h20" stroke="#4A5A52" stroke-width="1.5"/>', 'İl sınırı'], ['<path d="M12 4l7 13H5z" fill="#D9C9A3"/>', 'Dağ zirvesi ve yüksekliği'], ['<rect x="3" y="3" width="18" height="18" rx="3" fill="#1F8F4E"/><circle cx="9" cy="9" r="2" fill="#fff"/><circle cx="15" cy="9" r="2" fill="#fff"/><rect x="6" y="12" width="5" height="6" fill="#fff"/><rect x="13" y="12" width="5" height="6" fill="#fff"/>', 'Kaydettiğin afet toplanma alanı'],
+          ['<path d="M2 12h20" stroke="#8E7F69" stroke-width="2"/>', 'İl sınırı'], ['<path d="M2 12h20" stroke="#CDBFA6" stroke-width="1.2" stroke-dasharray="3 2"/>', 'İlçe sınırı'], ['<path d="M12 4l7 13H5z" fill="#D9C9A3"/>', 'Dağ zirvesi ve yüksekliği'], ['<rect x="3" y="3" width="18" height="18" rx="3" fill="#1F8F4E"/><circle cx="9" cy="9" r="2" fill="#fff"/><circle cx="15" cy="9" r="2" fill="#fff"/><rect x="6" y="12" width="5" height="6" fill="#fff"/><rect x="13" y="12" width="5" height="6" fill="#fff"/>', 'Kaydettiğin afet toplanma alanı'],
           ['<path d="M2 12h20M12 2v20" stroke="rgba(245,165,36,.7)" stroke-width="1"/>', 'Koordinat çizgisi (enlem ─, boylam │)']
         ].map(function (l) { return '<div class="lrow"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">' + l[0] + '</svg><span>' + l[1] + '</span></div>'; }).join('') + '</div>' +
         '<div class="card" id="mapinfo" style="margin-top:10px"><p class="small mute">Bir noktaya dokun: koordinatını, sana uzaklığını gör; işaret noktası olarak kaydet.</p></div>' +
@@ -895,7 +895,7 @@
         '<div class="stat"><div class="k">MESAFE</div><div class="v" id="trd">—</div></div><div class="stat"><div class="k">SÜRE</div><div class="v" id="trt">—</div></div><div class="stat"><div class="k">NOKTA</div><div class="v" id="trn">—</div></div></div>' +
         '<div class="btns" style="margin-top:12px"><button class="btn ' + (rec ? 'on' : 'pri') + '" id="trrec">' + (rec ? 'Kaydı durdur' : 'Kaydı başlat') + '</button><button class="btn" id="trback">Başlangıca dön</button><button class="btn" id="trgpx">GPX olarak paylaş</button><button class="btn" id="trclr">İzi sil</button></div>' +
         '<p class="small mute" style="margin-top:8px">Kayıt sırasında ekran açık tutulur. iPhone’da uygulama arka plana geçerse ya da ekran kilitlenirse konum alınamaz; uzun yürüyüşte telefonu cebinde ekranı açık taşımak yerine ara ara açıp kontrol et (kayıt kaldığı yerden sürer).</p></div>' +
-        '<p class="src">Harita genel yönelim içindir: il sınırları, kıyılar, göller, nehirler ve şehirler. Patika ve sokak göstermez. Yollar yalnızca ana yollardır. Veri: Natural Earth (kamu malı).</p>',
+        '<p class="src">Harita genel yönelim içindir: il sınırları, kıyılar, göller, nehirler ve şehirler. Patika ve sokak göstermez. Yollar yalnızca ana yollardır. Veri: Natural Earth (kamu malı); ilçe sınırları © OpenStreetMap katkıcıları (ODbL), geoBoundaries.</p>',
       bind: function () {
         var cv = $('#map'), wrap = $('#mapwrap'), ctx = cv.getContext('2d'), D = window.MAPDATA;
         if (!D) { $('#mapinfo').innerHTML = '<p>Harita verisi yüklenemedi.</p>'; return; }
@@ -916,45 +916,61 @@
           ctx.lineTo(flat[flat.length - 2] * k * c + ox, oy - flat[flat.length - 1] * k);
           if (close) ctx.closePath();
         }
-        function label(t, x, y, font, color) {
+        // Renk temaları: gündüz (basılı harita gibi açık) ve gece (koyu)
+        var THEMES = {
+          gunduz: { sea: '#AFD3EA', land: '#E7E3DA', landLine: '#B9B2A4', prov: ['#F7F2E4', '#F1ECDC', '#F9F5EA', '#EEE8D6', '#F4EFE0'], provLine: '#8E7F69', distLine: '#CDBFA6',
+            urb: 'rgba(236,190,120,.55)', lake: '#AFD3EA', riv: '#5E9DCB', coast: '#5D8FB3', rail: '#6E6E6E', road1: '#E07B1F', road2: '#E9A94C', road3: '#C9A27A', casing: '#FFFFFF',
+            txt: '#26231E', halo: 'rgba(255,255,255,.92)', provTxt: '#7A6448', distTxt: '#4D4A44', ctyTxt: '#8D877C', seaTxt: '#2F6C99', mtnTxt: '#8A7254', peak: '#7B5A2E', grid: 'rgba(190,110,10,.35)', gridTxt: '#A35E06', dot: '#26231E' },
+          gece: { sea: '#0F1B24', land: '#111413', landLine: '#2A302D', prov: ['#232C28', '#27302B', '#212A25', '#2A322C', '#252E29'], provLine: '#6A7D73', distLine: '#36423C',
+            urb: 'rgba(201,150,80,.3)', lake: '#16303F', riv: '#2C5A78', coast: '#4A7A95', rail: '#8B9690', road1: '#E0913A', road2: '#B8925E', road3: '#8C7A62', casing: 'rgba(0,0,0,.5)',
+            txt: '#E8ECE9', halo: 'rgba(14,17,16,.88)', provTxt: '#A9B6AE', distTxt: '#8E9892', ctyTxt: '#6E7872', seaTxt: '#5E8FAD', mtnTxt: '#7F948A', peak: '#D9C9A3', grid: 'rgba(245,165,36,.18)', gridTxt: 'rgba(245,165,36,.9)', dot: '#E8ECE9' }
+        };
+        var C = THEMES.gunduz, boxes = [];
+        // Yazı yerleştirme: çakışan yazılar atlanır (force: kullanıcı işaretleri her zaman yazılır)
+        function label(t, x, y, font, color, force) {
           t = T(t);
           ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(14,17,16,.85)'; ctx.strokeText(t, x, y); ctx.fillStyle = color; ctx.fillText(t, x, y);
+          var w = ctx.measureText(t).width, h = parseInt(font.match(/(\d+)px/)[1], 10), bx = [x - w / 2 - 3, y - h / 2 - 2, x + w / 2 + 3, y + h / 2 + 2];
+          if (bx[2] < 0 || bx[0] > W || bx[3] < 0 || bx[1] > H) return false;
+          if (!force) for (var i = 0; i < boxes.length; i++) { var o = boxes[i]; if (bx[0] < o[2] && bx[2] > o[0] && bx[1] < o[3] && bx[3] > o[1]) return false; }
+          boxes.push(bx);
+          ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeStyle = C.halo; ctx.strokeText(t, x, y); ctx.fillStyle = color; ctx.fillText(t, x, y);
+          return true;
         }
+        function stroke(list, get) { list.forEach(function (r) { ctx.beginPath(); path(get ? get(r) : r, false); ctx.stroke(); }); }
         function draw() {
           raf = 0; if (!W) return;
+          C = THEMES[store.get('maptheme', 'gunduz')] || THEMES.gunduz; boxes = [];
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.fillStyle = '#0F1B24'; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = C.sea; ctx.fillRect(0, 0, W, H);
           // komşu ülkeler
-          ctx.fillStyle = '#111413'; ctx.strokeStyle = '#2A302D'; ctx.lineWidth = 1;
+          ctx.fillStyle = C.land; ctx.strokeStyle = C.landLine; ctx.lineWidth = 1;
           D.cty.forEach(function (c) { ctx.beginPath(); c[3].forEach(function (r) { path(r, true); }); ctx.fill('evenodd'); ctx.stroke(); });
-          // iller
-          var tones = ['#232C28', '#27302B', '#212A25', '#2A322C', '#252E29'];
-          ctx.strokeStyle = '#4A5A52'; ctx.lineWidth = v.k > 60 ? 1.2 : 0.7;
-          D.prov.forEach(function (p, i) { ctx.fillStyle = tones[i % tones.length]; ctx.beginPath(); p[3].forEach(function (r) { path(r, true); }); ctx.fill('evenodd'); ctx.stroke(); });
+          // iller (dolgu)
+          D.prov.forEach(function (p, i) { ctx.fillStyle = C.prov[i % C.prov.length]; ctx.beginPath(); p[3].forEach(function (r) { path(r, true); }); ctx.fill('evenodd'); });
           // yerleşim alanları
-          if (D.urb && v.k >= 35) { ctx.fillStyle = v.k > 400 ? 'rgba(201,150,80,.18)' : 'rgba(201,150,80,.32)'; D.urb.forEach(function (u) { ctx.beginPath(); path(u, true); ctx.fill(); }); }
+          if (D.urb && v.k >= 35) { ctx.fillStyle = C.urb; D.urb.forEach(function (u) { ctx.beginPath(); path(u, true); ctx.fill(); }); }
+          // ilçe sınırları
+          if (D.ilce && v.k >= 70) { ctx.strokeStyle = C.distLine; ctx.lineWidth = v.k > 300 ? 1.2 : 0.8; ctx.setLineDash(v.k > 300 ? [] : [3, 2]); D.ilce.forEach(function (d) { d[3].forEach(function (r) { ctx.beginPath(); path(r, true); ctx.stroke(); }); }); ctx.setLineDash([]); }
+          // il sınırları (ilçelerin üstünde, belirgin)
+          ctx.strokeStyle = C.provLine; ctx.lineWidth = v.k > 60 ? 1.8 : 0.9;
+          D.prov.forEach(function (p) { ctx.beginPath(); p[3].forEach(function (r) { path(r, true); }); ctx.stroke(); });
           // göller, nehirler, kıyı
-          ctx.fillStyle = '#16303F'; D.lake.forEach(function (l) { ctx.beginPath(); path(l, true); ctx.fill(); });
-          ctx.strokeStyle = '#2C5A78'; D.riv.forEach(function (r) { if (r[0] > (v.k < 40 ? 6 : v.k < 120 ? 8 : 12)) return; ctx.lineWidth = r[0] <= 4 ? 1.6 : 1; ctx.beginPath(); path(r[1], false); ctx.stroke(); });
-          ctx.strokeStyle = '#4A7A95'; ctx.lineWidth = 1.2; D.coast.forEach(function (c) { ctx.beginPath(); path(c, false); ctx.stroke(); });
-          // demiryolu ve yollar
-          if (D.rail && v.k >= 60) { ctx.strokeStyle = '#8B9690'; ctx.lineWidth = 1.4; ctx.setLineDash([6, 4]); D.rail.forEach(function (r) { ctx.beginPath(); path(r, false); ctx.stroke(); }); ctx.setLineDash([]); }
+          ctx.fillStyle = C.lake; D.lake.forEach(function (l) { ctx.beginPath(); path(l, true); ctx.fill(); });
+          ctx.strokeStyle = C.riv; D.riv.forEach(function (r) { if (r[0] > (v.k < 40 ? 6 : v.k < 120 ? 8 : 12)) return; ctx.lineWidth = r[0] <= 4 ? 1.8 : 1.1; ctx.beginPath(); path(r[1], false); ctx.stroke(); });
+          ctx.strokeStyle = C.coast; ctx.lineWidth = 1.3; stroke(D.coast);
+          // demiryolu ve yollar (açık zeminde beyaz kenarlı)
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          if (D.rail && v.k >= 60) { ctx.strokeStyle = C.rail; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); stroke(D.rail); ctx.setLineDash([]); }
           if (D.road && v.k >= 28) {
-            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
             [3, 2, 1].forEach(function (t) {
               if ((t === 2 && v.k < 55) || (t === 3 && v.k < 140)) return;
-              ctx.strokeStyle = t === 1 ? '#E0913A' : t === 2 ? '#B8925E' : '#8C7A62';
-              ctx.lineWidth = t === 1 ? (v.k < 80 ? 1.6 : v.k < 400 ? 2.6 : 4) : t === 2 ? (v.k < 400 ? 1.3 : 2.5) : 1;
-              D.road.forEach(function (r) { if (r[0] !== t) return; ctx.beginPath(); path(r[2], false); ctx.stroke(); });
+              var wdt = t === 1 ? (v.k < 80 ? 1.8 : v.k < 400 ? 3 : 4.5) : t === 2 ? (v.k < 400 ? 1.6 : 2.8) : 1.2;
+              var mine = D.road.filter(function (r) { return r[0] === t; });
+              if (t < 3) { ctx.strokeStyle = C.casing; ctx.lineWidth = wdt + 2; stroke(mine, function (r) { return r[2]; }); }
+              ctx.strokeStyle = t === 1 ? C.road1 : t === 2 ? C.road2 : C.road3; ctx.lineWidth = wdt; stroke(mine, function (r) { return r[2]; });
             });
           }
-          // deniz adları ve dağ sıraları
-          [['Karadeniz', 34.6, 42.75], ['Akdeniz', 31.5, 35.85], ['Ege Denizi', 25.75, 38.9], ['Marmara Denizi', 28.15, 40.73]].forEach(function (s) {
-            if (s[0] === 'Marmara Denizi' && v.k < 60) return;
-            var q = px(s[1], s[2]); label(s[0], q[0], q[1], 'italic 600 ' + (v.k < 60 ? 12 : 15) + 'px system-ui', '#5E8FAD');
-          });
-          if (D.mtn && v.k >= 15 && v.k < 160) D.mtn.forEach(function (m) { if (m[3] !== 'Range/mtn') return; var q = px(m[1], m[2]); label(m[0].toLocaleUpperCase(LOC), q[0], q[1], 'italic 700 11px system-ui', '#7F948A'); });
           // koordinat ızgarası: ekrandaki konum biçimiyle aynı (derece-dakika-saniye ya da ondalık)
           var tl = ll(0, 0), br = ll(W, H), dmsMode = store.get('gridfmt', 'dms') === 'dms', g = 10, LT = Hesap.L();
           var steps = dmsMode ? [10, 5, 2, 1, 30 / 60, 20 / 60, 15 / 60, 10 / 60, 5 / 60, 2 / 60, 1 / 60, 30 / 3600, 20 / 3600, 15 / 3600, 10 / 3600, 5 / 3600, 2 / 3600, 1 / 3600]
@@ -967,9 +983,10 @@
             var s = Math.round(a2 * 3600), d = Math.floor(s / 3600), mi = Math.floor(s / 60) % 60, se = s % 60;
             return d + '°' + (mi || se ? String(mi).padStart(2, '0') + '′' : '') + (se ? String(se).padStart(2, '0') + '″' : '') + h;
           }
-          ctx.strokeStyle = 'rgba(245,165,36,.16)'; ctx.lineWidth = 1; ctx.fillStyle = 'rgba(245,165,36,.85)'; ctx.font = '11px ui-monospace,Menlo,monospace';
-          for (var ix = Math.ceil(tl[0] / g - 1e-9); ix * g <= br[0]; ix++) { var lo = ix * g, x = px(lo, 0)[0]; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(gl(lo, LT.E, LT.W), x + 3, 4); }
-          for (var iy = Math.ceil(br[1] / g - 1e-9); iy * g <= tl[1]; iy++) { var la = iy * g, y = px(0, la)[1]; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(gl(la, LT.N, LT.S), 4, y - 2); }
+          ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.font = '600 11px ui-monospace,Menlo,monospace';
+          function gtext(t, x, y, al, bl) { ctx.textAlign = al; ctx.textBaseline = bl; ctx.lineWidth = 3; ctx.strokeStyle = C.halo; ctx.strokeText(t, x, y); ctx.fillStyle = C.gridTxt; ctx.fillText(t, x, y); ctx.strokeStyle = C.grid; ctx.lineWidth = 1; }
+          for (var ix = Math.ceil(tl[0] / g - 1e-9); ix * g <= br[0]; ix++) { var lo = ix * g, x = px(lo, 0)[0]; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); gtext(gl(lo, LT.E, LT.W), x + 3, 4, 'left', 'top'); boxes.push([x, 0, x + 90, 18]); }
+          for (var iy = Math.ceil(br[1] / g - 1e-9); iy * g <= tl[1]; iy++) { var la = iy * g, y = px(0, la)[1]; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); gtext(gl(la, LT.N, LT.S), 4, y - 2, 'left', 'bottom'); boxes.push([0, y - 16, 90, y]); }
           // haritanın altında: konumun, ızgarayla aynı biçimde
           var rd = $('#mapme');
           if (rd) {
@@ -978,37 +995,38 @@
               (v.k > 6000 ? '<br><span>' + T('Bu yakınlıkta haritada ayrıntı yok; konumunu turuncu koordinat çizgilerinden oku.') + '</span>' : '');
             rd.style.display = rd.innerHTML ? '' : 'none';
           }
-          // etiketler
-          var seen = {}; D.cty.forEach(function (c) { if (!c[0] || seen[c[0]]) return; seen[c[0]] = 1; var q = px(c[1], c[2]); if (q[0] > 0 && q[0] < W && q[1] > 0 && q[1] < H) label(c[0], q[0], q[1], '600 12px system-ui', '#6E7872'); });
-          if (v.k >= 38 && v.k < 400) D.prov.forEach(function (p) { var q = px(p[1], p[2]); label(p[0], q[0], q[1], (v.k > 90 ? '600 13px' : '600 10px') + ' system-ui', '#8E9892'); });
-          if (D.peak && v.k >= 28) D.peak.forEach(function (p) {
-            var q = px(p[1], p[2]); if (q[0] < -40 || q[0] > W + 40 || q[1] < -20 || q[1] > H + 20) return;
-            ctx.fillStyle = '#D9C9A3'; ctx.beginPath(); ctx.moveTo(q[0], q[1] - 7); ctx.lineTo(q[0] + 6, q[1] + 4); ctx.lineTo(q[0] - 6, q[1] + 4); ctx.closePath(); ctx.fill();
-            label(p[0] + (p[3] ? ' ' + p[3] + ' m' : ''), q[0], q[1] + 14, '600 11px system-ui', '#D9C9A3');
-          });
-          D.place.forEach(function (p) {
-            if (!(p[3] <= 2 || (v.k >= 90 && p[3] <= 6) || v.k >= 250)) return;
-            var q = px(p[1], p[2]); if (q[0] < -50 || q[0] > W + 50 || q[1] < -20 || q[1] > H + 20) return;
-            ctx.fillStyle = '#E8ECE9'; ctx.beginPath(); ctx.arc(q[0], q[1], p[3] <= 2 ? 3.5 : 2.5, 0, 7); ctx.fill();
-            if (v.k >= 400 || p[3] <= 2 || v.k >= 90) label(p[0], q[0], q[1] - 11, '700 12px system-ui', '#E8ECE9');
-          });
-          // iz
-          var tr = store.get('track', []);
-          if (tr.length > 1) { ctx.strokeStyle = '#F5A524'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath(); tr.forEach(function (t, i) { var q = px(t[1], t[0]); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.stroke();
-            var s0 = px(tr[0][1], tr[0][0]); ctx.fillStyle = '#F5A524'; ctx.fillRect(s0[0] - 5, s0[1] - 5, 10, 10); }
-          // işaret noktaları ve hedef
-          var target = getTarget(), me = S.pos;
-          if (target && me) { var a = px(me.lon, me.lat), b2 = px(target.lon, target.lat); ctx.setLineDash([6, 6]); ctx.strokeStyle = '#5FD39A'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke(); ctx.setLineDash([]); }
+          // ---- kullanıcı katmanı: iz, hedef, işaretler, sen (yazılar önce yer kapsın) ----
+          var tr = store.get('track', []), target = getTarget(), me = S.pos;
+          if (tr.length > 1) { ctx.strokeStyle = '#F5A524'; ctx.lineWidth = 4; ctx.beginPath(); tr.forEach(function (t, i) { var q = px(t[1], t[0]); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.stroke();
+            var s0 = px(tr[0][1], tr[0][0]); ctx.fillStyle = '#F5A524'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.fillRect(s0[0] - 6, s0[1] - 6, 12, 12); ctx.strokeRect(s0[0] - 6, s0[1] - 6, 12, 12); }
+          if (target && me) { var a = px(me.lon, me.lat), b2 = px(target.lon, target.lat); ctx.setLineDash([7, 6]); ctx.strokeStyle = '#1E9E57'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke(); ctx.setLineDash([]); }
           store.get('wps', []).forEach(function (w) { var q = px(w.lon, w.lat), on = isTarget(w, target);
-            if (w.kind === 'toplanma') { ctx.fillStyle = '#1F8F4E'; ctx.strokeStyle = on ? '#5FD39A' : '#0E1110'; ctx.lineWidth = 3; ctx.beginPath(); ctx.rect(q[0] - 10, q[1] - 22, 20, 20); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(q[0] - 4, q[1] - 16, 2, 0, 7); ctx.arc(q[0] + 4, q[1] - 16, 2, 0, 7); ctx.fill(); ctx.fillRect(q[0] - 7, q[1] - 12, 6, 7); ctx.fillRect(q[0] + 1, q[1] - 12, 6, 7); label(w.name, q[0], q[1] - 32, '700 12px system-ui', '#7FE0A6'); return; }
-            ctx.fillStyle = on ? '#5FD39A' : '#B9A4FF'; ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(q[0] - 7, q[1] - 14); ctx.lineTo(q[0] + 7, q[1] - 14); ctx.closePath(); ctx.fill(); label(w.name, q[0], q[1] - 24, '700 12px system-ui', on ? '#5FD39A' : '#D9CCFF'); });
-          if (sel) { var q2 = px(sel[0], sel[1]); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q2[0], q2[1], 9, 0, 7); ctx.moveTo(q2[0] - 14, q2[1]); ctx.lineTo(q2[0] + 14, q2[1]); ctx.moveTo(q2[0], q2[1] - 14); ctx.lineTo(q2[0], q2[1] + 14); ctx.stroke(); }
-          if (me) { var m = px(me.lon, me.lat), r = me.acc / 111320 * v.k; if (r > 6) { ctx.fillStyle = 'rgba(124,196,255,.15)'; ctx.beginPath(); ctx.arc(m[0], m[1], r, 0, 7); ctx.fill(); }
-            ctx.fillStyle = '#7CC4FF'; ctx.strokeStyle = '#0E1110'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(m[0], m[1], 7, 0, 7); ctx.stroke(); ctx.fill(); }
+            if (w.kind === 'toplanma') { ctx.fillStyle = '#1F8F4E'; ctx.strokeStyle = on ? '#5FD39A' : '#FFFFFF'; ctx.lineWidth = 3; ctx.beginPath(); ctx.rect(q[0] - 11, q[1] - 24, 22, 22); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(q[0] - 4, q[1] - 17, 2.2, 0, 7); ctx.arc(q[0] + 4, q[1] - 17, 2.2, 0, 7); ctx.fill(); ctx.fillRect(q[0] - 7, q[1] - 13, 6, 8); ctx.fillRect(q[0] + 1, q[1] - 13, 6, 8); label(w.name, q[0], q[1] - 34, '700 13px system-ui', '#16803F', true); return; }
+            ctx.fillStyle = on ? '#1E9E57' : '#7B5CE0'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(q[0] - 8, q[1] - 16); ctx.lineTo(q[0] + 8, q[1] - 16); ctx.closePath(); ctx.fill(); ctx.stroke(); label(w.name, q[0], q[1] - 26, '700 13px system-ui', on ? '#16803F' : '#5B3FC4', true); });
+          if (sel) { var q2 = px(sel[0], sel[1]); ctx.strokeStyle = C.txt; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(q2[0], q2[1], 10, 0, 7); ctx.moveTo(q2[0] - 16, q2[1]); ctx.lineTo(q2[0] + 16, q2[1]); ctx.moveTo(q2[0], q2[1] - 16); ctx.lineTo(q2[0], q2[1] + 16); ctx.stroke(); boxes.push([q2[0] - 16, q2[1] - 16, q2[0] + 16, q2[1] + 16]); }
+          if (me) { var m = px(me.lon, me.lat), r = me.acc / 111320 * v.k; if (r > 6) { ctx.fillStyle = 'rgba(40,130,230,.18)'; ctx.strokeStyle = 'rgba(40,130,230,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(m[0], m[1], r, 0, 7); ctx.fill(); ctx.stroke(); }
+            ctx.fillStyle = '#2B8CEB'; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(m[0], m[1], 8, 0, 7); ctx.stroke(); ctx.fill(); boxes.push([m[0] - 10, m[1] - 10, m[0] + 10, m[1] + 10]); }
+          // ---- yazılar, önem sırasıyla ----
+          [['Karadeniz', 34.6, 42.75], ['Akdeniz', 31.5, 35.85], ['Ege Denizi', 25.75, 38.9], ['Marmara Denizi', 28.15, 40.73]].forEach(function (s) {
+            if (s[0] === 'Marmara Denizi' && v.k < 60) return;
+            var q = px(s[1], s[2]); label(s[0], q[0], q[1], 'italic 600 ' + (v.k < 60 ? 13 : 16) + 'px system-ui', C.seaTxt);
+          });
+          var seen = {}; D.cty.forEach(function (c) { if (!c[0] || seen[c[0]]) return; seen[c[0]] = 1; var q = px(c[1], c[2]); label(c[0], q[0], q[1], '600 12px system-ui', C.ctyTxt); });
+          function dot(q, rad) { ctx.fillStyle = C.dot; ctx.strokeStyle = C.halo; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q[0], q[1], rad, 0, 7); ctx.stroke(); ctx.fill(); }
+          D.place.forEach(function (p) { if (p[3] > 2) return; var q = px(p[1], p[2]); if (label(p[0], q[0], q[1] - 13, '800 14px system-ui', C.txt)) dot(q, 4); });
+          if (v.k >= 22 && v.k < 300) D.prov.forEach(function (p) { var q = px(p[1], p[2]); label(p[0].toLocaleUpperCase(LOC), q[0], q[1], (v.k > 90 ? '700 13px' : '700 10px') + ' system-ui', C.provTxt); });
+          D.place.forEach(function (p) { if (p[3] <= 2 || v.k < 60) return; var q = px(p[1], p[2]); if (label(p[0], q[0], q[1] - 11, '700 12px system-ui', C.txt)) dot(q, 3); });
+          if (D.ilce && v.k >= 110) D.ilce.forEach(function (d) { if (d[0] === 'Merkez') return; var q = px(d[1], d[2]); label(d[0], q[0], q[1], (v.k > 400 ? '600 13px' : '600 11px') + ' system-ui', C.distTxt); });
+          if (D.peak && v.k >= 28) D.peak.forEach(function (p) {
+            var q = px(p[1], p[2]);
+            if (label(p[0] + (p[3] ? ' ' + p[3] + ' m' : ''), q[0], q[1] + 14, '600 11px system-ui', C.peak)) { ctx.fillStyle = C.peak; ctx.beginPath(); ctx.moveTo(q[0], q[1] - 7); ctx.lineTo(q[0] + 6, q[1] + 4); ctx.lineTo(q[0] - 6, q[1] + 4); ctx.closePath(); ctx.fill(); }
+          });
+          if (D.mtn && v.k >= 15 && v.k < 160) D.mtn.forEach(function (m) { if (m[3] !== 'Range/mtn') return; var q = px(m[1], m[2]); label(m[0].toLocaleUpperCase(LOC), q[0], q[1], 'italic 700 11px system-ui', C.mtnTxt); });
           // ölçek
           var mpp = 111320 / v.k, want = mpp * 100, nice = [1, 2, 5], best = 10;
           for (var e = 0; e < 8; e++) nice.forEach(function (n) { var d = n * Math.pow(10, e); if (d <= want) best = d; });
           var sb = $('#mapscale'); if (sb) { sb.style.width = (best / mpp) + 'px'; sb.firstChild.textContent = best >= 1000 ? (best / 1000) + ' km' : best + ' m'; }
+          wrap.classList.toggle('light', store.get('maptheme', 'gunduz') === 'gunduz');
           store.set('mapview', v);
         }
         function redraw() { if (!raf) raf = requestAnimationFrame(draw); }
@@ -1029,6 +1047,7 @@
         cv.addEventListener('wheel', function (e) { e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.offsetX, e.offsetY); }, { passive: false });
         $('#zin').onclick = function () { zoomAt(1.6, W / 2, H / 2); };
         $('#zout').onclick = function () { zoomAt(1 / 1.6, W / 2, H / 2); };
+        $('#mtheme').onclick = function () { var d = store.get('maptheme', 'gunduz') === 'gunduz'; store.set('maptheme', d ? 'gece' : 'gunduz'); this.textContent = T(d ? 'Gündüz görünümü' : 'Gece görünümü'); redraw(); };
         $('#leg').onclick = function () { var lg = $('#legend'); lg.hidden = !lg.hidden; this.setAttribute('aria-expanded', String(!lg.hidden)); };
         $('#gfmt').onclick = function () { var d = store.get('gridfmt', 'dms') === 'dms'; store.set('gridfmt', d ? 'dd' : 'dms'); this.textContent = T(d ? 'Izgara: ondalık derece (38.480°)' : 'Izgara: derece-dakika-saniye (38°28′48″)'); redraw(); };
         $('#zme').onclick = function () { startGPS(); if (S.pos) { v.lon = S.pos.lon; v.lat = S.pos.lat; v.k = Math.max(v.k, 3000); redraw(); } else $('#mapinfo').innerHTML = '<p class="small">' + esc(geoErr || 'Konum aranıyor… Açık havada 1–5 dk sürebilir.') + '</p>'; };
@@ -1252,7 +1271,7 @@
         ['Koordinat dönüşümü (UTM, MGRS)', 'WGS84 formülleri', 'Çok yüksek'], ['Rehberler', 'Uygulamanın içine gömülü metinler', 'Kaynakları her sayfada yazılı'], ['Hava basıncı', 'Barometre sensörü', 'Tarayıcıda yok; telefon paketinde gelecek'], ['Harita', 'Natural Earth verisi, uygulamaya gömülü', 'Genel yönelim için; patika ve sokak yok'], ['Afet toplanma alanları', 'Senin kaydettiğin noktalar', 'Resmi liste yalnızca e-Devlet sorgusunda; Konum › Afet toplanma alanlarım bölümünden ekle'], ['Hava tahmini', '—', 'İnternetsiz mümkün değil']].map(function (r) { return '<tr><td><b>' + r[0] + '</b></td><td class="mute">' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') +
       '</tbody></table></div></div>' +
       '<h2>Önemli</h2><div class="note">Bu uygulama bir başvuru kaynağıdır; ilk yardım eğitiminin, resmi uyarıların ve seyir haritalarının yerini tutmaz. Mümkün olan her durumda 112’yi ara. Bir ilk yardım kursuna katılmak en iyi hazırlıktır.</div>' +
-      '<h2>Kaynaklar</h2><div class="card small mute"><p>İlk yardım: ' + SRC_ILK + '</p><p style="margin-top:6px">Afet: ' + SRC_AFET + '</p><p style="margin-top:6px">Yer-hava işaretleri: ICAO Ek 12. Bofor ölçeği: Dünya Meteoroloji Örgütü. Şamandıralar: IALA A bölgesi.</p><p style="margin-top:6px">Harita verisi: Natural Earth (kamu malı).</p><p style="margin-top:6px">Sürüm 1.3 · Hesap yok, sunucu yok, takip yok.</p></div>' };
+      '<h2>Kaynaklar</h2><div class="card small mute"><p>İlk yardım: ' + SRC_ILK + '</p><p style="margin-top:6px">Afet: ' + SRC_AFET + '</p><p style="margin-top:6px">Yer-hava işaretleri: ICAO Ek 12. Bofor ölçeği: Dünya Meteoroloji Örgütü. Şamandıralar: IALA A bölgesi.</p><p style="margin-top:6px">Harita verisi: Natural Earth (kamu malı). İlçe sınırları: © OpenStreetMap katkıcıları, ODbL 1.0 (geoBoundaries üzerinden).</p><p style="margin-top:6px">Sürüm 1.4 · Hesap yok, sunucu yok, takip yok.</p></div>' };
   };
 
   V.ara = function () {

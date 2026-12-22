@@ -1378,5 +1378,10 @@ var I18N_EN = {
 "dokun: pusulayla git": "tap: go by compass",
 "Kaydettiğin afet toplanma alanı": "Your saved assembly area",
 "Senin kaydettiğin noktalar": "Points you saved",
-"Resmi liste yalnızca e-Devlet sorgusunda; Konum › Afet toplanma alanlarım bölümünden ekle": "The official list is only on the e-Devlet query; add yours under Location › My disaster assembly areas"
+"Resmi liste yalnızca e-Devlet sorgusunda; Konum › Afet toplanma alanlarım bölümünden ekle": "The official list is only on the e-Devlet query; add yours under Location › My disaster assembly areas",
+"Gündüz görünümü": "Day view",
+"Gece görünümü": "Night view",
+"İlçe sınırı": "District border",
+"Harita genel yönelim içindir: il sınırları, kıyılar, göller, nehirler ve şehirler. Patika ve sokak göstermez. Yollar yalnızca ana yollardır. Veri: Natural Earth (kamu malı); ilçe sınırları © OpenStreetMap katkıcıları (ODbL), geoBoundaries.": "The map is for general orientation: province and district borders, coasts, lakes, rivers and cities. No trails or streets; only main roads. Data: Natural Earth (public domain); district borders © OpenStreetMap contributors (ODbL), geoBoundaries.",
+"Harita verisi: Natural Earth (kamu malı). İlçe sınırları: © OpenStreetMap katkıcıları, ODbL # (geoBoundaries üzerinden).": "Map data: Natural Earth (public domain). District borders: © OpenStreetMap contributors, ODbL # (via geoBoundaries)."
 };
