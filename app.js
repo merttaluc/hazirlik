@@ -1115,7 +1115,13 @@
         '<div><div class="eyebrow">AY <span class="tag">HESAP</span></div><h3 style="font-size:1.3em">' + Hesap.moonName(m.phase) + ' · %' + Math.round(lit * 100) + '</h3>' +
         '<p class="mute small">Dolunay: ' + dstr(np.full) + '<br>Yeni ay: ' + dstr(np.nw) + '</p><p class="mute small" style="margin-top:4px">Dolunay gecesi araziyi aydınlatır; yeni ayda yıldızlar en iyi görünür.</p></div></div>' +
         '<p class="src" style="margin-top:8px"><span>Saatler, tarih ve konumdan astronomik formülle cihazda hesaplanır (±1–2 dk).</span> <span>Konum:</span> <span>' + esc(h.src) + '</span> · <a href="#konum">değiştir</a></p>' +
-        '<h2>Hava basıncı <span class="tag sensor">SENSÖR</span></h2><div class="note info" id="baro">Tarayıcılar telefonun barometre sensörüne erişim vermiyor. Basınç trendi uyarısı (3 saatte 3 hPa’dan hızlı düşüş = fırtına habercisi) telefona özel kurulum paketinde gelecek. O zamana dek aşağıdaki bulut ve rüzgâr işaretlerini kullan.</div>' +
+        '<h2 id="basinc">Hava basıncı ve fırtına uyarısı <span class="tag saved">ELLE GİRİŞ</span></h2>' +
+        '<div class="card"><div id="barotrend"></div><div id="barochart" style="margin-top:10px"></div>' +
+        '<label for="baroin">Basınç (hPa)</label><div class="btns"><input id="baroin" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn: 1012.4" style="flex:2 1 160px"><button class="btn pri" id="barosave">Kaydet</button></div>' +
+        '<p class="small mute" id="baromsg" style="margin-top:6px">Aynı yerde 1–3 saatte bir ölçüp yaz. En az 2 ölçümle uygulama değişimi hesaplar: 3 saatte 3 hPa’dan hızlı düşüş fırtına habercisidir.</p>' +
+        '<div class="list" id="barolist" style="margin-top:10px"></div></div>' +
+        '<div class="note info" style="margin-top:10px"><b>Değeri nereden okuyacağım?</b> iPhone’da basınç sensörü var, ama Safari bunu web uygulamalarına açmıyor; bu yüzden Hazırlık sensörü kendisi okuyamaz. İnternet varken App Store’dan ücretsiz bir “barometre” ya da “altimetre” uygulaması indir: o uygulama sensörü internetsiz okur ve hPa değerini gösterir. Analog barometre, dağcı saati ya da telsizden duyduğun değer de olur. Okuduğun değeri buraya yaz; trend ve uyarıyı Hazırlık hesaplar.</div>' +
+        '<p class="small mute" style="margin-top:6px">Önemli: Basınç yükseklikle de değişir (100 m tırmanış ≈ 12 hPa düşüş). Karşılaştırma için hep aynı yerde ölç; yürüyüş sırasındaki düşüş fırtına değil, tırmanış olabilir.</p>' +
         '<h2>Bulutlardan hava tahmini</h2><div class="list">' + CLOUDS.map(function (c) { return '<div class="row"><span class="grow"><b>' + esc(c[0]) + '</b><small>' + esc(c[1]) + '</small></span></div>'; }).join('') + '</div>' +
         '<h2>Bofor rüzgâr ölçeği · gözle tahmin</h2><div class="card" style="padding:4px 12px"><div class="scroll"><table><thead><tr><th>Bofor</th><th>Knot</th><th>Ad</th><th>Denizde ve karada görünüm</th></tr></thead><tbody>' +
         BEAUFORT.map(function (b) { var c = b[0] <= 3 ? '#5FD39A' : b[0] <= 5 ? '#FFD166' : b[0] <= 7 ? '#F08A5D' : '#FF7A7A'; return '<tr><td><span class="mono" style="display:inline-block;min-width:30px;text-align:center;border-radius:6px;padding:2px 6px;background:' + c + ';color:#0E1110;font-weight:800">' + b[0] + '</span></td><td class="mono">' + b[1] + '</td><td>' + b[2] + '</td><td class="mute">' + b[3] + '</td></tr>'; }).join('') +
@@ -1123,7 +1129,46 @@
         '<div class="btns" style="margin-top:14px"><a class="btn" href="#deniz">Deniz rehberleri: denize adam düştü, seyir ışıkları, harita okuma</a></div>' +
         '<h2>IALA-A şamandıralar (Türkiye)</h2><div class="grid">' +
         [['#E5484D', 'Kırmızı · iskele', 'Limana girerken solunda bırak'], ['#3FB97A', 'Yeşil · sancak', 'Limana girerken sağında bırak'], ['#FFD166', 'Sarı-siyah · kardinal', 'Tehlikenin tepedeki konilerin gösterdiği yönünden geç'], ['#E5484D', 'Siyah-kırmızı · ayrık tehlike', 'Etrafında tehlike; uzak dur']].map(function (b) {
-          return '<div class="card"><span class="dot" style="background:' + b[0] + ';width:16px;height:16px;display:inline-block"></span><h3 style="margin-top:6px">' + b[1] + '</h3><p class="small mute">' + b[2] + '</p></div>'; }).join('') + '</div>'
+          return '<div class="card"><span class="dot" style="background:' + b[0] + ';width:16px;height:16px;display:inline-block"></span><h3 style="margin-top:6px">' + b[1] + '</h3><p class="small mute">' + b[2] + '</p></div>'; }).join('') + '</div>',
+      bind: function () {
+        function readings() { return store.get('baro', []).filter(function (x) { return Date.now() - x.t < 3 * 864e5; }).sort(function (p, q) { return p.t - q.t; }); }
+        function render() {
+          var r = readings(), last = r[r.length - 1], box = $('#barotrend'), ref = null, d3 = null;
+          // 3 saatlik değişim: yaklaşık 3 saat önceki ölçümle karşılaştır (1–6 saat aralığından en uygunu), 3 saate oranla
+          if (last) {
+            r.forEach(function (x) { var dt = (last.t - x.t) / 36e5; if (dt >= 1 && dt <= 6 && (!ref || Math.abs(dt - 3) < Math.abs((last.t - ref.t) / 36e5 - 3))) ref = x; });
+            if (ref) d3 = (last.p - ref.p) / ((last.t - ref.t) / 36e5) * 3;
+          }
+          var lvl = d3 == null ? null : d3 <= -6 ? ['#C62828', 'Hızlı düşüş: fırtına çok olası', 'Kuvvetli rüzgâr ve sağanak gelebilir (Bofor 7+). Sığınak planla, denizdeysen limana dön, yüksek ve açık yerlerden in.']
+            : d3 <= -3 ? ['#E07B1F', 'Düşüyor: hava bozabilir', '6–12 saat içinde rüzgâr artabilir, yağış gelebilir. Dönüş ve barınak planını şimdiden yap.']
+            : d3 < -1 ? ['#C9A227', 'Hafif düşüş: değişken hava', 'Bulutları izle; düşüş hızlanırsa önlem al.']
+            : d3 <= 1 ? ['#3FB97A', 'Sabit', 'Hava şimdilik değişmiyor.'] : ['#2B8CEB', 'Yükseliyor: hava iyileşiyor', 'Basınç yükselirken hava genellikle açılır, rüzgâr azalır.'];
+          var sign = d3 > 0 ? '+' : '', d3t = d3 == null ? '' : (sign + d3.toFixed(1)).replace('.', LANG === 'tr' ? ',' : '.');
+          box.innerHTML = !last ? '<p class="mute">' + T('Henüz ölçüm yok. İlk değeri aşağıya yaz.') + '</p>' :
+            '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div class="stat"><div class="k">' + T('SON ÖLÇÜM') + '</div><div class="v">' + last.p.toFixed(1) + ' hPa</div><div class="small mute">' + hm(new Date(last.t)) + '</div></div>' +
+            (lvl ? '<div style="flex:1 1 200px;border-left:4px solid ' + lvl[0] + ';padding-left:12px"><b style="color:' + lvl[0] + '">' + T(lvl[1]) + '</b> <span class="mono small">' + d3t + ' hPa / 3 ' + (LANG === 'tr' ? 'sa' : 'h') + '</span><p class="small" style="color:var(--soft);margin-top:2px">' + T(lvl[2]) + '</p></div>'
+              : '<p class="small mute" style="flex:1 1 200px">' + T('Değişimi görmek için en az 1 saat sonra bir ölçüm daha gir.') + '</p>') + '</div>' +
+            (last.p < 1000 ? '<p class="small" style="margin-top:8px;color:#E9A94C">' + T('Basınç düşük (1000 hPa altı): bulutlu, yağışlı ve rüzgârlı hava eğilimi.') + '</p>' : last.p > 1022 ? '<p class="small mute" style="margin-top:8px">' + T('Basınç yüksek (1022 hPa üstü): genellikle açık ve sakin hava.') + '</p>' : '');
+          var ch = $('#barochart');
+          if (r.length > 1) {
+            var t0 = r[0].t, t1 = last.t, ps = r.map(function (x) { return x.p; }), mn = Math.min.apply(null, ps) - 1, mx = Math.max.apply(null, ps) + 1, Wd = 320, Hd = 90;
+            var pts = r.map(function (x) { return [((x.t - t0) / Math.max(1, t1 - t0)) * (Wd - 20) + 10, Hd - 12 - ((x.p - mn) / (mx - mn)) * (Hd - 24)]; });
+            ch.innerHTML = '<svg viewBox="0 0 ' + Wd + ' ' + Hd + '" style="width:100%;max-width:520px;height:auto" role="img" aria-label="' + T('Basınç grafiği') + '"><rect width="' + Wd + '" height="' + Hd + '" rx="8" fill="#0F1720"/>' +
+              '<polyline points="' + pts.map(function (q) { return q.join(','); }).join(' ') + '" fill="none" stroke="#7CC4FF" stroke-width="2.5"/>' + pts.map(function (q) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="3" fill="#7CC4FF"/>'; }).join('') +
+              '<text x="8" y="14" fill="#6F8FAE" font-size="10" font-family="ui-monospace,monospace">' + mx.toFixed(0) + '</text><text x="8" y="' + (Hd - 4) + '" fill="#6F8FAE" font-size="10" font-family="ui-monospace,monospace">' + mn.toFixed(0) + '</text></svg>';
+          } else ch.innerHTML = '';
+          $('#barolist').innerHTML = r.slice().reverse().slice(0, 12).map(function (x) {
+            return '<div class="row" style="min-height:44px;padding:8px 12px"><span class="grow mono">' + x.p.toFixed(1) + ' hPa</span><span class="small mute">' + new Date(x.t).toLocaleString(LOC, { weekday: 'short', hour: '2-digit', minute: '2-digit' }) + '</span><button class="pill" data-bd="' + x.t + '" aria-label="Sil: ' + x.p.toFixed(1) + ' hPa">Sil</button></div>';
+          }).join('');
+          $$('[data-bd]').forEach(function (b) { b.onclick = function () { var t = +b.getAttribute('data-bd'); store.set('baro', store.get('baro', []).filter(function (x) { return x.t !== t; })); render(); }; });
+        }
+        $('#barosave').onclick = function () {
+          var v2 = parseFloat(String($('#baroin').value).replace(',', '.'));
+          if (!(v2 >= 850 && v2 <= 1090)) { $('#baromsg').textContent = T('Değer 850 ile 1090 hPa arasında olmalı (örn. 1012.4).'); return; }
+          var r = store.get('baro', []); r.push({ t: Date.now(), p: v2 }); store.set('baro', r); $('#baroin').value = ''; $('#baromsg').textContent = T('Kaydedildi.'); render();
+        };
+        render();
+      }
     };
   };
 
@@ -1268,10 +1313,10 @@
     return { html: header('Nasıl çalışır?', 'HAKKINDA', 'home') +
       '<div class="card"><div class="scroll"><table><thead><tr><th>Bilgi</th><th>Nereden gelir</th><th>Güvenilirlik</th></tr></thead><tbody>' +
       [['Güneş ve ay saatleri', 'Tarih + saat + konumla astronomik formül', 'Çok yüksek (±1–2 dk)'], ['Konum', 'GPS uyduları (internet gerekmez)', 'Yüksek; açık havada. İlk konum 1–5 dk sürebilir'], ['Pusula', 'Telefonun manyetik sensörü', 'İyi; metalden uzak dur, kalibre et'],
-        ['Koordinat dönüşümü (UTM, MGRS)', 'WGS84 formülleri', 'Çok yüksek'], ['Rehberler', 'Uygulamanın içine gömülü metinler', 'Kaynakları her sayfada yazılı'], ['Hava basıncı', 'Barometre sensörü', 'Tarayıcıda yok; telefon paketinde gelecek'], ['Harita', 'Natural Earth verisi, uygulamaya gömülü', 'Genel yönelim için; patika ve sokak yok'], ['Afet toplanma alanları', 'Senin kaydettiğin noktalar', 'Resmi liste yalnızca e-Devlet sorgusunda; Konum › Afet toplanma alanlarım bölümünden ekle'], ['Hava tahmini', '—', 'İnternetsiz mümkün değil']].map(function (r) { return '<tr><td><b>' + r[0] + '</b></td><td class="mute">' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') +
+        ['Koordinat dönüşümü (UTM, MGRS)', 'WGS84 formülleri', 'Çok yüksek'], ['Rehberler', 'Uygulamanın içine gömülü metinler', 'Kaynakları her sayfada yazılı'], ['Hava basıncı', 'Barometre uygulaması ya da cihazdan elle girdiğin değerler', 'Telefonun sensörü web uygulamasına kapalı; trend ve uyarı elle girişle çalışır'], ['Harita', 'Natural Earth verisi, uygulamaya gömülü', 'Genel yönelim için; patika ve sokak yok'], ['Afet toplanma alanları', 'Senin kaydettiğin noktalar', 'Resmi liste yalnızca e-Devlet sorgusunda; Konum › Afet toplanma alanlarım bölümünden ekle'], ['Hava tahmini', '—', 'İnternetsiz mümkün değil']].map(function (r) { return '<tr><td><b>' + r[0] + '</b></td><td class="mute">' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') +
       '</tbody></table></div></div>' +
       '<h2>Önemli</h2><div class="note">Bu uygulama bir başvuru kaynağıdır; ilk yardım eğitiminin, resmi uyarıların ve seyir haritalarının yerini tutmaz. Mümkün olan her durumda 112’yi ara. Bir ilk yardım kursuna katılmak en iyi hazırlıktır.</div>' +
-      '<h2>Kaynaklar</h2><div class="card small mute"><p>İlk yardım: ' + SRC_ILK + '</p><p style="margin-top:6px">Afet: ' + SRC_AFET + '</p><p style="margin-top:6px">Yer-hava işaretleri: ICAO Ek 12. Bofor ölçeği: Dünya Meteoroloji Örgütü. Şamandıralar: IALA A bölgesi.</p><p style="margin-top:6px">Harita verisi: Natural Earth (kamu malı). İlçe sınırları: © OpenStreetMap katkıcıları, ODbL 1.0 (geoBoundaries üzerinden).</p><p style="margin-top:6px">Sürüm 1.4 · Hesap yok, sunucu yok, takip yok.</p></div>' };
+      '<h2>Kaynaklar</h2><div class="card small mute"><p>İlk yardım: ' + SRC_ILK + '</p><p style="margin-top:6px">Afet: ' + SRC_AFET + '</p><p style="margin-top:6px">Yer-hava işaretleri: ICAO Ek 12. Bofor ölçeği: Dünya Meteoroloji Örgütü. Şamandıralar: IALA A bölgesi.</p><p style="margin-top:6px">Harita verisi: Natural Earth (kamu malı). İlçe sınırları: © OpenStreetMap katkıcıları, ODbL 1.0 (geoBoundaries üzerinden).</p><p style="margin-top:6px">Sürüm 1.5 · Hesap yok, sunucu yok, takip yok.</p></div>' };
   };
 
   V.ara = function () {
