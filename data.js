@@ -14,7 +14,7 @@ var SRC_AFET = 'AFAD afet farkındalık içerikleri ve uluslararası sivil savun
 
 var GUIDES = [
   // ---------- İLK YARDIM ----------
-  { id: 'cpr', cat: 'ilk', tag: 'HAYATİ', title: 'Kalp masajı (yetişkin)', sum: 'Bilinci kapalı, normal nefes almıyor', metronome: true, steps: [
+  { id: 'cpr', figs: ["", "", "", "", "", "ilk-cpr"], cat: 'ilk', tag: 'HAYATİ', title: 'Kalp masajı (yetişkin)', sum: 'Bilinci kapalı, normal nefes almıyor', metronome: true, steps: [
     ['Ortam güvenli mi?', 'Trafik, elektrik, gaz, yıkılma tehlikesine bak. Kendini tehlikeye atma.'],
     ['Bilinci kontrol et', 'Omuzlarından hafifçe sars, yüksek sesle "İyi misiniz?" diye sor.'],
     ['Yardım çağır: 112', 'Telefonu hoparlöre al. Yanında biri varsa OED (şok cihazı) getirmesini iste.'],
@@ -33,7 +33,7 @@ var GUIDES = [
     ['30 bası : 2 nefes', 'Ekip gelene ya da çocuk uyanana dek döngüyü sürdür.']
   ], dont: ['Bebeği sallama.', 'Çocuğa yetişkin gücüyle bastırma.'] },
 
-  { id: 'kanama', cat: 'ilk', tag: 'HAYATİ', title: 'Ciddi kanama', sum: 'Fışkıran ya da durmayan kanama', timer: 'Turnike', steps: [
+  { id: 'kanama', figs: ["", "", "", "ilk-turnike"], cat: 'ilk', tag: 'HAYATİ', title: 'Ciddi kanama', sum: 'Fışkıran ya da durmayan kanama', timer: 'Turnike', steps: [
     ['Kendini koru, 112’yi ara', 'Eldiven yoksa poşet ya da temiz bez kullan.'],
     ['Doğrudan bastır', 'Temiz bezle yaraya avucunla sıkıca ve kesintisiz bastır. En az 10 dakika bırakma.'],
     ['Kan geçerse üstüne ekle', 'İlk bezi kaldırma; üstüne yenisini koy, bastırmaya devam et.'],
@@ -41,7 +41,7 @@ var GUIDES = [
     ['Şoka karşı koru', 'Sırtüstü yatır, üstünü ört, sıcak tut. Yiyecek-içecek verme.']
   ], dont: ['Turnikeyi kendin gevşetme; sağlık ekibi açar.', 'Yaraya saplanan cismi çıkarma; etrafından bastır ve sabitle.', 'Yaraya toz, kahve, tütün gibi şeyler koyma.'] },
 
-  { id: 'bogulma', cat: 'ilk', tag: 'HAYATİ', title: 'Boğulma (soluk yolu tıkanması)', sum: 'Yutulan cisim, konuşamıyor/nefes alamıyor', steps: [
+  { id: 'bogulma', figs: ["", "ilk-sirt", "ilk-heimlich"], cat: 'ilk', tag: 'HAYATİ', title: 'Boğulma (soluk yolu tıkanması)', sum: 'Yutulan cisim, konuşamıyor/nefes alamıyor', steps: [
     {g: 'Yetişkin ve 1 yaş üstü çocuk'},
     ['Öksürebiliyorsa öksürt', 'Etkili öksürüyorsa sırtına vurma, öksürmeye teşvik et.'],
     ['5 sırt vuruşu', 'Öne eğ, kürek kemiklerinin arasına el topuğuyla 5 sert vuruş.'],
@@ -52,7 +52,7 @@ var GUIDES = [
     ['5 göğüs basısı', 'Sırtüstü çevir, göğüs ortasına 2 parmakla 5 bası. Karın baskısı YAPMA.']
   ], dont: ['Görmediğin cismi ağızdan parmakla çıkarmaya çalışma.', 'Bebekte karın baskısı uygulama.'] },
 
-  { id: 'koma', cat: 'ilk', title: 'Koma pozisyonu (derlenme)', sum: 'Bilinci kapalı ama normal nefes alıyor', steps: [
+  { id: 'koma', figs: ["", "", "", "", "ilk-koma"], cat: 'ilk', title: 'Koma pozisyonu (derlenme)', sum: 'Bilinci kapalı ama normal nefes alıyor', steps: [
     ['Yakın kolu yukarı', 'Sana yakın kolu dirsekten bükerek başının yanına koy.'],
     ['Uzak eli yanağa', 'Uzak elin sırtını, sana yakın yanağına yasla ve tut.'],
     ['Uzak dizi kaldır', 'Uzak bacağı dizden bük, ayak yerde.'],
@@ -83,6 +83,22 @@ var GUIDES = [
     ['Açık kırık', 'Kemiğe bastırmadan yara çevresinden kanamayı kontrol et, temiz bezle ört.'],
     ['Burkulmada', 'Dinlendir, bezle sarılı soğuk uygula (20 dk), bandajla, yukarı kaldır.']
   ], dont: ['Baş, boyun, sırt yaralanması şüphesinde kişiyi kaldırma.'] },
+
+  { id: 'aski', figs: ["", "", "", "ilk-aski"], cat: 'ilk', title: 'Kol askısı (üçgen sargı)', sum: 'Kol, köprücük, omuz yaralanması', steps: [
+    ['Kolu destekle', 'Yaralı kolunu sağlam eliyle göğsünün önünde, dirsek 90° bükülü tutsun.'],
+    ['Sargıyı yerleştir', 'Üçgen sargıyı (yoksa eşarp, şal, büyük bez) kolun altından geçir; uzun kenar sağlam taraftaki vücut ekseni boyunca, sivri ucu dirseğin arkasında kalsın.'],
+    ['Uçları boyunda bağla', 'Alt ucu kolun üstünden kaldırıp yaralı taraftaki omuza getir, iki ucu boynun yan tarafında (köprücük kemiğinin üstünde değil) düğümle.'],
+    ['Kontrol et', 'El, dirsekten biraz yüksekte olsun; parmak uçları açıkta kalsın. Renk, ısı ve his için ara ara kontrol et.'],
+    ['Sargı yoksa', 'Montun ya da kazağın alt kenarını yukarı katlayıp kolu içine al, çengelli iğneyle tuttur.']
+  ], dont: ['Kırık şüphesinde kolu düzeltmeye çalışma.'] },
+
+  { id: 'tasima', figs: ["", "", "ilk-rautek"], cat: 'ilk', title: 'Yaralıyı tehlikeden çekme', sum: 'Yangın, trafik, yıkılma riski varsa', steps: [
+    ['Sadece gerçekten tehlike varsa taşı', 'Yangın, gaz, trafik, çökme gibi hemen bir tehlike yoksa yerinden oynatma; özellikle düşme ve kazalarda omurga zarar görebilir.'],
+    ['Oturur pozisyona getir', 'Arkasına geç, başını ve boynunu mümkün olduğunca düz tutarak oturt.'],
+    ['Koltuk altından kavra (Rautek)', 'Kollarını koltuk altlarından geçir, kişinin bir ön kolunu göğsünün önünde iki elinle kavra.'],
+    ['Geriye doğru sürükle', 'Bacaklarınla güç alarak geri geri yürü. Kişinin kalçası yerde kayar; başı göğsüne yaslanır.'],
+    ['Battaniyeyle sürükleme', 'Yaralıyı battaniye, mont ya da brandanın üzerine yuvarla; başın tarafındaki ucu tutarak düz bir çizgide çek.']
+  ], dont: ['Tek başına kaldırmaya çalışma; belin sakatlanır, yaralı düşer.'] },
 
   { id: 'hipotermi', cat: 'ilk', title: 'Donma ve hipotermi', sum: 'Titreme, uyuşukluk, konuşma bozukluğu', steps: [
     ['Soğuktan çıkar', 'Rüzgârsız, kuru bir yere al; yerden yalıt.'],
@@ -146,7 +162,7 @@ var GUIDES = [
   ], dont: ['Kusturmaya çalışma.', 'Süt, yoğurt, tuzlu su gibi ev çareleri verme.', 'Jeneratörü kapalı alanda çalıştırma.'] },
 
   // ---------- AFET ----------
-  { id: 'deprem', cat: 'afet', tag: 'TÜRKİYE', title: 'Deprem', sum: 'Önce · sırasında · sonra', steps: [
+  { id: 'deprem', figs: ["", "", "", "afet-cok"], cat: 'afet', tag: 'TÜRKİYE', title: 'Deprem', sum: 'Önce · sırasında · sonra', steps: [
     {g: 'Önce'},
     ['Eşyaları sabitle', 'Dolap, kitaplık, kombi, televizyonu duvara sabitle. Ağır eşyalar alt raflara.'],
     ['Güvenli noktaları belirle', 'Her odada sağlam bir masa altı ya da iç duvar dibi seç. Pencere, ayna ve devrilebilecek eşyalardan uzak.'],
@@ -169,6 +185,22 @@ var GUIDES = [
     ['Ses ver: 3 vuruş', 'Boruya ya da duvara 3’erli vuruşlarla vur, düdük çal. Bağırmak enerjini tüketir; son çare.'],
     ['Sessizlik anlarını kolla', 'Ekipler dinleme yaparken ses ver.'],
     ['Telefon', 'Uygulamanın SOS modunu kullan; ekran parlaklığını kıs, gereksiz uygulamaları kapat.']
+  ] },
+
+  { id: 'deprem-72', cat: 'afet', tag: 'TÜRKİYE', title: 'Depremden sonraki ilk 72 saat', sum: 'Saat saat ne yapmalı', steps: [
+    {g: 'İlk dakikalar'},
+    ['Kendini ve yanındakileri kontrol et', 'Ciddi kanama ve nefes önce. Ayakkabı giy, el feneri al, gaz kokusu varsa ateş yakma.'],
+    ['Binadan güvenle çık', 'Asansör değil merdiven. Çıkarken vanayı ve şalteri kapat. Deprem çantanı al.'],
+    ['Toplanma alanına git', 'Ana ekrandaki “Toplanma alanım” kartı pusulayla yolu gösterir. Bina, duvar ve direklerden uzak yürü.'],
+    {g: 'İlk 24 saat'},
+    ['Haber ver, hattı meşgul etme', 'Aileye kısa SMS ya da mesaj at; aramaları acil durumlara bırak. Aile planındaki şehir dışı kişiye haber ver.'],
+    ['Artçılara hazırlıklı ol', 'Hasarlı binaya girme. Artçı sırasında ÇÖK – KAPAN – TUTUN.'],
+    ['Pili ve suyu koru', 'Telefonu pil tasarrufuna al, ekranı kıs. Suyu hijyen için değil içmek için kullan.'],
+    {g: '24–72 saat'},
+    ['Resmi duyuruları izle', 'Pilli radyo ya da güvenilir kaynaklar. Söylentilere göre hareket etme.'],
+    ['Barınma ve sıcaklık', 'Çadır kentlere ve kayıt noktalarına kimlikle başvur. Kışın gece soğuğuna karşı katmanlı giyin.'],
+    ['Sağlık ve hijyen', 'Kronik ilaçlarını aksatma, ellerini yıka, suyu arıt (Hayatta kalma › Su). Ezilme yaşayan herkes hastaneye.'],
+    ['Komşularını kontrol et', 'Yaşlı, engelli ve yalnız yaşayanlara bak; enkaz altından ses duyarsan yerini ekiplere bildir.']
   ] },
 
   { id: 'sel', cat: 'afet', title: 'Sel ve su baskını', sum: 'Ani yükselen su', steps: [
@@ -225,7 +257,7 @@ var GUIDES = [
     ['Rota belirle', 'Gün batımına 1 saatten az varsa olduğun yerde barınak kur. Biri seni arıyorsa yerinde kalmak çoğu zaman en iyisidir.']
   ] },
 
-  { id: 'su', cat: 'yasam', title: 'Su bulma ve arıtma', sum: 'Kaynatma, klor, süzme', calc: 'su', steps: [
+  { id: 'su', figs: ["", "", "su-klor"], cat: 'yasam', title: 'Su bulma ve arıtma', sum: 'Kaynatma, klor, süzme', calc: 'su', steps: [
     ['Önce süz', 'Bulanık suyu temiz bez ya da kahve filtresinden geçir, çökmeye bırak.'],
     ['Kaynat: en güvenli yöntem', 'Fokur fokur 1 dakika kaynat (2000 m üstünde 3 dakika). Soğumaya bırak.'],
     ['Çamaşır suyu ile', 'Kokusuz, katkısız %5–6 çamaşır suyu: litre başına 2 damla (bulanıksa 4). Karıştır, 30 dakika bekle. Hafif klor kokusu olmalı.'],
@@ -247,7 +279,7 @@ var GUIDES = [
     ['Kuru kal', 'Terlemeden önce bir kat çıkar, ıslak giysiyi değiştir. Termal örtünün parlak yüzü sana baksın.']
   ], dont: ['Dere yatağına ya da kuru vadi tabanına kurma (ani sel).'] },
 
-  { id: 'yon', cat: 'yasam', title: 'Pusulasız yön bulma', sum: 'Güneş, gölge, yıldız', steps: [
+  { id: 'yon', figs: ["", "yon-golge", "", "yon-kutup"], cat: 'yasam', title: 'Pusulasız yön bulma', sum: 'Güneş, gölge, yıldız', steps: [
     ['Güneş', 'Doğudan doğar, batıdan batar. Türkiye’de öğle vakti güney yönündedir.'],
     ['Gölge çubuğu', 'Yere bir çubuk dik, gölge ucunu işaretle. 15 dk sonra yeni ucu işaretle. İlk işaret batı, ikincisi doğu.'],
     ['Akrepli saat', 'Akrebi güneşe çevir. Akrep ile 12 arasındaki açının ortası güneydir (yaz saatinde 1 ile).'],

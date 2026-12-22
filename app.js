@@ -90,7 +90,7 @@
   var FILE_MODE = location.protocol === 'file:';
   var IN_FRAME = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
 
-  var VER = '1.7';
+  var VER = '1.8';
   // ---------- Kalıcı durum ----------
   var S = {
     pos: store.get('pos', null),       // son GPS konumu
@@ -1327,23 +1327,61 @@
 
   V.ara = function () {
     return {
-      html: header('Ara', 'TÜM REHBERLERDE · İNTERNETSİZ') + '<label for="q" style="margin-top:0">Ne arıyorsun?</label><input id="q" type="search" placeholder="Örn: nefes almıyor, yanık, su, deprem, kuzey" autocomplete="off" value="' + esc(store.get('q', '')) + '"><div class="list" id="res" style="margin-top:12px"></div>',
+      html: header('Ara', 'TÜM REHBERLERDE · İNTERNETSİZ') + '<label for="q" style="margin-top:0">Ne arıyorsun?</label><input id="q" type="search" placeholder="Örn: nefes almıyor, yanık, toplanma, Bornova, kanal 16" autocomplete="off" value="' + esc(store.get('q', '')) + '">' +
+        '<p class="small mute" style="margin-top:6px">Belirti, durum, malzeme, frekans ya da bir il/ilçe adı yazabilirsin; il ve ilçeler haritada açılır.</p><div class="list" id="res" style="margin-top:12px"></div>',
       bind: function () {
-        var pages = [['mors', 'Mors çevirici ve sinyaller', 'mors sos isik fener ayna dudük yer hava isaretleri helikopter', 'morse signal light mirror whistle ground air helicopter'], ['telsiz', 'Telsiz frekansları', 'telsiz frekans kanal 16 mayday pan nato fonetik pmr cb amator', 'radio frequency channel phonetic ham'],
-          ['konum', 'Konum ve pusula', 'gps koordinat mgrs utm pusula kuzey isaret noktasi kayboldum', 'location coordinates compass north waypoint lost'], ['gok', 'Gök ve hava', 'gunes ay dolunay gun batimi bofor ruzgar bulut hava sakandira deniz', 'sun moon sunset sunrise beaufort wind cloud weather buoy sea'], ['canta', 'Çantam ve plan', 'canta deprem cantasi liste su stok tibbi kart kan grubu aile plan bulusma', 'bag kit checklist water stock medical card blood family plan meeting'], ['araclar', 'Araçlar', 'fener siren dudük kirmizi isik gece modu yedek', 'flashlight torch siren whistle red light night mode backup language english'], ['hava', 'Hava bozuyor mu?', 'hava bozuyor firtina simsek gok gurultusu bulut ruzgar yagmur', 'weather storm thunder lightning cloud wind rain'], ['harita', 'Çevrimdışı harita', 'harita il sehir iz kaydi gpx geri donus', 'map province city track record gpx return']];
+        // Sayfalar: [rota, başlık, açıklama, anahtar kelimeler TR, EN]
+        var pages = [
+          ['mors', 'Mors çevirici ve sinyaller', 'Mors & sinyal', 'mors sos isik fener ayna dudük yer hava isaretleri helikopter imdat', 'morse signal light mirror whistle ground air helicopter distress'],
+          ['telsiz', 'Telsiz frekansları', 'Telsiz', 'telsiz frekans kanal mayday pan nato fonetik pmr cb amator', 'radio frequency channel phonetic ham'],
+          ['konum', 'Konum ve pusula', 'Konum & pusula', 'gps koordinat mgrs utm pusula kuzey isaret noktasi kayboldum hedef', 'location coordinates compass north waypoint lost target'],
+          ['konum', 'Afet toplanma alanlarım', 'Konum & pusula', 'toplanma alani afet acil toplanma e-devlet deprem bulusma', 'assembly area emergency meeting point earthquake'],
+          ['gok', 'Gök ve hava', 'Gök & hava', 'gunes ay dolunay gun batimi gun dogumu bofor ruzgar samandira iala deniz', 'sun moon sunset sunrise beaufort wind buoy sea'],
+          ['hava', 'Hava bozuyor mu?', 'Gözlemle fırtına uyarısı', 'hava bozuyor firtina simsek gok gurultusu bulut ruzgar yagmur yildirim', 'weather storm thunder lightning cloud wind rain'],
+          ['canta', 'Çantam ve plan', 'Çantam & plan', 'canta deprem cantasi liste su stok tibbi kart kan grubu alerji aile plan bulusma kilit ekrani', 'bag kit checklist water stock medical card blood allergy family plan lock screen'],
+          ['araclar', 'Araçlar', 'Araçlar', 'fener siren dudük kirmizi isik gece modu yedek dil ingilizce', 'flashlight torch siren whistle red light night mode backup language english'],
+          ['harita', 'Çevrimdışı harita', 'Harita', 'harita il ilce sehir yol iz kaydi gpx geri donus gosterge', 'map province district city road track record gpx return legend']
+        ];
+        // Sayfa içi bilgiler de aranabilsin
+        var items = [];
+        BAG.forEach(function (b) { items.push(['#canta', b[0], 'Çantam & plan', b[0] + ' ' + b[1]]); });
+        FREQS.forEach(function (f) { items.push(['#telsiz', f[0] + ' · ' + f[2], 'Telsiz', f[0] + ' ' + f[1] + ' ' + f[2]]); });
+        PROWORDS.forEach(function (w) { items.push(['#telsiz', w[0], 'Telsiz', w[0] + ' ' + w[1]]); });
+        GROUND.forEach(function (gr) { items.push(['#mors', gr[0] + ' · ' + gr[1], 'Yer-hava işaretleri (ICAO)', gr[1] + ' yer hava isareti']); });
+        BEAUFORT.forEach(function (bf) { items.push(['#gok', 'Bofor ' + bf[0] + ' · ' + bf[2], 'Gök & hava', 'bofor ' + bf[0] + ' ' + bf[2] + ' ' + bf[3]]); });
+        CLOUDS.forEach(function (c) { items.push(['#hava', c[0], 'Hava bozuyor mu?', c[0] + ' ' + c[1]]); });
+        // kelime başından eşleşme: "pil" → "pil", "pilli" bulur; "kapılma" bulmaz
+        function wordsOf(s) { return ' ' + norm(s).replace(/[^a-z0-9]+/g, ' ') + ' '; }
+        function has(hay, w) { return hay.indexOf(' ' + w) >= 0; }
+        function score(hay, title, words) {
+          if (!words.every(function (w) { return has(hay, w); })) return 0;
+          var sc = 1; words.forEach(function (w) { if (has(title, w)) sc += 3; }); return sc;
+        }
         function run() {
-          var q = norm($('#q').value.trim()); store.set('q', $('#q').value);
-          var res = $('#res'); if (!q) { res.innerHTML = '<p class="mute small">Belirti, durum ya da konu yaz.</p>'; return; }
-          var words = q.split(/\s+/), hits = [];
+          var raw = $('#q').value.trim(), q = norm(raw); store.set('q', $('#q').value);
+          var res = $('#res'); if (!q) { res.innerHTML = '<p class="mute small">' + T('Belirti, durum ya da konu yaz.') + '</p>'; return; }
+          var words = norm(raw).replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/), hits = [];
           GUIDES.forEach(function (g) {
-            var hay = norm(T(g.title) + ' ' + T(g.sum) + ' ' + g.steps.map(function (s) { return s.g ? T(s.g) : T(s[0]) + ' ' + T(s[1]); }).join(' ') + ' ' + (g.dont || []).map(T).join(' '));
-            var sc = 0, all = words.every(function (w) { return hay.indexOf(w) >= 0; }); words.forEach(function (w) { if (hay.indexOf(w) >= 0) sc += 1; if (norm(T(g.title)).indexOf(w) >= 0) sc += 3; if (norm(T(g.sum)).indexOf(w) >= 0) sc += 2; });
-            if (norm(T(g.sum) + ' ' + T(g.title)).indexOf(q) >= 0) sc += 6;
-            if (all) hits.push([sc, '#g-' + g.id, g.title, CATS[g.cat].name + ' · ' + g.sum]);
+            var title = wordsOf(T(g.title)), hay = wordsOf(T(g.title) + ' ' + T(g.sum) + ' ' + g.steps.map(function (s) { return s.g ? T(s.g) : T(s[0]) + ' ' + T(s[1]); }).join(' ') + ' ' + (g.dont || []).map(T).join(' '));
+            var sc = score(hay, title, words); if (!sc) return;
+            if (has(wordsOf(T(g.sum)), words[0])) sc += 2;
+            hits.push([sc + 1, '#g-' + g.id, T(g.title), T(CATS[g.cat].name) + ' · ' + T(g.sum)]);
           });
-          pages.forEach(function (p) { var hay = norm(T(p[1]) + ' ' + p[2] + ' ' + (p[3] || '')), sc = 0; words.forEach(function (w) { if (hay.indexOf(w) >= 0) sc++; }); if (sc >= words.length) hits.push([sc, '#' + p[0], p[1], 'Araç']); });
+          pages.forEach(function (p) { var t = wordsOf(T(p[1])), sc = score(wordsOf(T(p[1]) + ' ' + p[3] + ' ' + p[4]), t, words); if (sc) hits.push([sc + 2, '#' + p[0], T(p[1]), T(p[2])]); });
+          items.forEach(function (it) { var t = wordsOf(T(it[1])), sc = score(wordsOf(T(it[1]) + ' ' + T(it[3]) + ' ' + it[3]), t, words); if (sc) hits.push([sc, it[0], T(it[1]), T(it[2])]); });
+          // il ve ilçe adları: haritada aç
+          if (q.length >= 3 && window.MAPDATA) {
+            var places = [];
+            (MAPDATA.prov || []).forEach(function (p) { if (norm(p[0]).indexOf(q) === 0) places.push([p[0], p[1], p[2], 90, 'İl']); });
+            (MAPDATA.ilce || []).forEach(function (d) { if (d[0] !== 'Merkez' && norm(d[0]).indexOf(q) === 0) places.push([d[0], d[1], d[2], 600, 'İlçe']); });
+            places.slice(0, 8).forEach(function (pl) { hits.push([norm(pl[0]) === q ? 20 : 5, 'map:' + pl[1] + ',' + pl[2] + ',' + pl[3], pl[0], T(pl[4]) + ' · ' + T('haritada göster')]); });
+          }
           hits.sort(function (a, b) { return b[0] - a[0]; });
-          res.innerHTML = hits.length ? hits.slice(0, 30).map(function (h) { return '<a class="row" href="' + h[1] + '"><span class="grow"><b>' + esc(h[2]) + '</b><small>' + esc(h[3]) + '</small></span>' + ic('chev') + '</a>'; }).join('') : '<p class="mute">Sonuç yok. Daha kısa bir kelime dene.</p>';
+          res.innerHTML = hits.length ? hits.slice(0, 30).map(function (h) {
+            var href = h[1].indexOf('map:') === 0 ? '#harita' : h[1];
+            return '<a class="row" href="' + href + '"' + (h[1].indexOf('map:') === 0 ? ' data-map="' + h[1].slice(4) + '"' : '') + '><span class="grow"><b data-notr>' + esc(h[2]) + '</b><small data-notr>' + esc(h[3]) + '</small></span>' + ic('chev') + '</a>';
+          }).join('') : '<p class="mute">' + T('Sonuç yok. Daha kısa bir kelime dene.') + '</p>';
+          $$('[data-map]', res).forEach(function (a) { a.onclick = function () { var m = a.getAttribute('data-map').split(','); store.set('mapview', { lon: +m[0], lat: +m[1], k: +m[2] }); }; });
         }
         $('#q').oninput = run; run();
       }

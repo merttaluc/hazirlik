@@ -170,3 +170,6 @@ th{color:var(--mute);font-weight:600;font-size:.85em}
 .mapwrap.light .mapme span{color:#8A4B00}
 .mapwrap.light .mapscale{border-color:#1A1A1A}
 .mapwrap.light .mapscale span{color:#1A1A1A;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.knot .p1{fill:none;stroke:#C9D0CC;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.knot .p2{fill:none;stroke:#7CC4FF;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.knot .hd1{fill:#C9D0CC}.knot .hd2{fill:#7CC4FF}
