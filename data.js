@@ -555,3 +555,220 @@ var CITIES = [
   ['Van', 38.5012, 43.3729], ['Diyarbakır', 37.9144, 40.2306], ['Hatay', 36.2021, 36.1603], ['Malatya', 38.3552, 38.3095],
   ['Kahramanmaraş', 37.5753, 36.9228], ['Eskişehir', 39.7767, 30.5206], ['Muğla', 37.2153, 28.3636], ['Çanakkale', 40.1553, 26.4142]
 ];
+
+// 30 saniyede özet ve öncelik (1 hayati, 2 önemli, 3 bilgi)
+var QUICK = {
+"cpr": [
+1,
+"112’yi ara, göğsün ortasına bastır: 5–6 cm, dakikada 110. Durma."
+],
+"cpr-cocuk": [
+1,
+"5 kurtarıcı nefes, sonra 30 bası 2 nefes. Bebekte 2 parmak, çocukta tek el."
+],
+"kanama": [
+1,
+"Temiz bezle yaraya sert ve kesintisiz bastır. Durmuyorsa kol/bacakta turnike, saati yaz."
+],
+"bogulma": [
+1,
+"Öksürebiliyorsa öksürt. Öksüremiyorsa 5 sırt vuruşu, 5 karın baskısı, cisim çıkana dek."
+],
+"koma": [
+2,
+"Nefes alıyor ama bilinci kapalıysa yan yatır, başı geride tut, nefesini izle."
+],
+"sok": [
+1,
+"112. Sırtüstü yatır, ört, sıcak tut. Yiyecek-içecek verme."
+],
+"yanik": [
+2,
+"En az 10–20 dakika serin akan suyla soğut, takıları çıkar, streç filmle gevşek ört."
+],
+"kirik": [
+2,
+"Bulduğun gibi sabitle, düzeltmeye çalışma, iki eklemi kapsayan atel yap."
+],
+"aski": [
+3,
+"Kol dirsekten bükük göğsün önünde, üçgen sargı kolu taşısın, düğüm boynun yanında."
+],
+"tasima": [
+2,
+"Sadece hemen bir tehlike varsa: arkasından koltuk altından kavra, geriye sürükle."
+],
+"hipotermi": [
+2,
+"Soğuktan çıkar, ıslak giysiyi değiştir, gövdeyi ısıt; ovma, alkol verme."
+],
+"sicak": [
+1,
+"112. Gölgeye al, ıslak bez ve yelpazeyle hızla soğut, bilinçliyse su ver."
+],
+"isirik": [
+2,
+"Hareketsiz kal, uzvu sabitle, hastaneye git. Kesme, emme, turnike yok."
+],
+"ezilme": [
+1,
+"Yerini ekiplere bildir, konuş, moral ver; saatlerce sıkışmış uzvu ekipsiz kurtarma."
+],
+"nobet": [
+2,
+"Etrafı güvenli yap, başı koru, tutma, ağzına bir şey koyma; 5 dakikayı geçerse 112."
+],
+"kalp": [
+1,
+"Göğüs ağrısı ya da yüz-kol-konuşma bozukluğunda hemen 112, saati not et."
+],
+"zehir": [
+2,
+"Ulusal Zehir Danışma 114’ü ara, kusturma. Karbonmonoksitte hemen temiz havaya."
+],
+"deprem": [
+1,
+"Sarsıntıda ÇÖK – KAPAN – TUTUN. Bitince ayakkabı, gaz vanası, toplanma alanı."
+],
+"enkaz": [
+1,
+"Hareketi azalt, ağzını kapat, boruya 3’er kez vur, düdük çal; bağırmak son çare."
+],
+"deprem-72": [
+2,
+"Önce güvenlik ve toplanma alanı, sonra SMS ile haber, pil ve su tasarrufu."
+],
+"sel": [
+1,
+"Hemen yükseğe çık, akan suya ve sel suyuna araçla girme."
+],
+"yangin": [
+1,
+"Alçal, kapıyı elinin tersiyle yokla, kapıları kapatarak çık; asansör yok."
+],
+"orman": [
+1,
+"112’yi ara, rüzgârın tersine ve yanlara kaç, yokuş yukarı kaçma."
+],
+"tsunami": [
+1,
+"Kıyıda güçlü sarsıntı ya da deniz çekilirse hemen yükseğe ya da içeri, yaya git."
+],
+"firtina": [
+2,
+"Gök gürültüsü 30 saniyeden yakınsa sığın; tepeden, tek ağaçtan, sudan uzaklaş."
+],
+"kimyasal": [
+1,
+"İçeri gir, kapı-pencere ve havalandırmayı kapat, üst kata çık."
+],
+"ucler": [
+3,
+"Öncelik sırası: nefes, barınak, su, yiyecek. Kaybolduysan dur, düşün, sonra karar ver."
+],
+"su": [
+2,
+"Süz, sonra 1 dakika kaynat ya da litreye 2 damla çamaşır suyu koyup 30 dakika bekle."
+],
+"ates": [
+3,
+"Korunaklı toprak zemin; tutuşturucu, çıra, yakıt sırasıyla. Söndürürken bol su."
+],
+"barinak": [
+2,
+"Önce zeminden yalıt, rüzgâra sırtını dön, barınağı küçük tut, kuru kal."
+],
+"yon": [
+3,
+"Güneş doğudan doğar; gölge çubuğu ya da Kutup Yıldızı ile kuzeyi bul."
+],
+"dugum": [
+3,
+"Sabit ilmek için kazık bağı, ucun kaçmaması için sekiz düğümü."
+],
+"harita-okuma": [
+3,
+"Yatay çizgi enlem, dikey çizgi boylam; kesin konumun haritanın altında yazar."
+],
+"yiyecek": [
+3,
+"Emin olmadığın bitkiyi ve hiçbir mantarı yeme; su yoksa yemek de yeme."
+],
+"suda": [
+1,
+"Kendini riske atmadan çıkar, 5 kurtarıcı nefesle başla, sonra kalp masajı."
+],
+"elektrik": [
+1,
+"Önce akımı kes, sonra dokun. Nefes yoksa kalp masajı; her zaman hastane."
+],
+"kafa": [
+2,
+"Boyun şüphesinde başı sabit tut, hareket ettirme; kusma ya da bilinç bulanıklığında 112."
+],
+"seker": [
+2,
+"Yutabiliyorsa 3–4 kesme şeker ya da meyve suyu ver; bilinci kapalıysa ağızdan bir şey verme."
+],
+"astim": [
+2,
+"Oturt, kendi mavi spreyinden 30–60 saniyede bir puf, en fazla 10; düzelmezse 112."
+],
+"burun": [
+3,
+"Öne eğil, burnun yumuşak kısmını 10–15 dakika sık, başı geriye yatırma."
+],
+"goz": [
+2,
+"Ovma; bol suyla yıka. Saplanan cismi çıkarma, iki gözü de kapat, hastane."
+],
+"hayvan-isirik": [
+2,
+"Yarayı 15 dakika sabunlu suyla yıka, aynı gün kuduz aşısı için sağlık kuruluşuna git."
+],
+"heyelan": [
+2,
+"Çatlak, eğilen ağaç ya da gürültü fark edersen yamaçtan yana doğru uzaklaş."
+],
+"cig": [
+2,
+"Çığın kenarına kaç; dururken yüzünün önünde hava boşluğu aç, bir kolunu yukarı uzat."
+],
+"soguk": [
+2,
+"Araçta kal, motoru saatte 10 dakika çalıştır, egzozu kardan temizle."
+],
+"sicak-dalga": [
+2,
+"11:00–16:00 güneşten kaçın, susamadan su iç, yaşlıları ve çocukları kontrol et."
+],
+"elektrik-kesinti": [
+3,
+"Buzdolabını açma, fener kullan, jeneratörü yalnız dışarıda çalıştır."
+],
+"yaban": [
+2,
+"Koşma; kendini büyük göster, yavaşça geri çekil. Ayı saldırırsa yüzüstü yat, enseni koru."
+],
+"kamp": [
+3,
+"Rotanı birine bildir, telefonu ve powerbank’i doldur, dönüşü gün batımından önce planla."
+],
+"gece": [
+2,
+"Dur, konumunu kaydet, patikada kal; gerekirse güvenli yerde sabahı bekle."
+],
+"denize-dusme": [
+1,
+"Bağır, gözünü ayırma, yüzer bir şey at, konumu kaydet, Kanal 16."
+],
+"seyir-isik": [
+3,
+"Kırmızı iskele (sol), yeşil sancak (sağ); ikisini birden görüyorsan sağa dön."
+],
+"deniz-harita": [
+3,
+"Küçük rakamlar metre cinsinden derinlik; artı ya da yıldız işareti kaya demektir."
+]
+};
+GUIDES.forEach(function (g) { var q = QUICK[g.id]; if (q) { g.pri = q[0]; g.q = q[1]; } else { g.pri = 3; g.q = g.sum; } });

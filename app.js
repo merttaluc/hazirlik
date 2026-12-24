@@ -26,6 +26,7 @@
     if (LANG === 'tr' || s == null) return s;
     var str = String(s), m = str.match(/^(\s*)([\s\S]*?)(\s*)$/), core = m[2];
     if (!core) return str;
+    if (EN[core] != null) return m[1] + EN[core] + m[3]; // sayılar dahil birebir eşleşme
     var nums = [], key = core.replace(/\d+(?:[.,]\d+)*/g, function (x) { nums.push(x); return '#'; });
     var v = EN[key];
     if (v == null) {
@@ -81,8 +82,13 @@
     book: 'M4 4h7v16H4zM13 4h7v16h-7z',
     chev: 'M9 6l6 6-6 6',
     map: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14',
-    cloud: 'M7 17h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 10a3.5 3.5 0 0 0 1 7zM11 19l-2 3M15 19l-2 3'
+    cloud: 'M7 17h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 10a3.5 3.5 0 0 0 1 7zM11 19l-2 3M15 19l-2 3',
+    check: 'M4 4h16v16H4zM8 12l3 3 5-6',
+    sms: 'M4 5h16v11H9l-5 4zM8 10h8M8 13h5'
   };
+  function tile(x) {
+    return '<a class="tile" href="#' + x[0] + '" style="--tc:' + x[4] + '"><span class="ic">' + ic(x[3], 26) + '</span><b>' + x[1] + '</b><small>' + x[2] + '</small></a>';
+  }
   function ic(name, size) { return '<svg class="i" aria-hidden="true" viewBox="0 0 24 24"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + '><path d="' + I[name] + '"/></svg>'; }
 
   var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -90,7 +96,7 @@
   var FILE_MODE = location.protocol === 'file:';
   var IN_FRAME = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
 
-  var VER = '1.9';
+  var VER = '2.0';
   // ---------- Kalıcı durum ----------
   var S = {
     pos: store.get('pos', null),       // son GPS konumu
@@ -350,6 +356,47 @@
       '<p style="margin-top:6px;opacity:.8">±' + Math.round(p.acc) + ' m · ' + ageText(Date.now() - p.t) + '</p>';
   }
 
+  // ---------- Güvendeyim / Yardım lazım SMS ----------
+  // SMS internet istemez; şebeke zayıfken bile aramadan kolay geçer.
+  function smsNumbers() {
+    return (store.get('family', {}).sms || []).map(function (s) { return String(s || '').replace(/[^\d+]/g, ''); }).filter(function (n) { return n.length >= 7; });
+  }
+  function smsBody(kind, p) {
+    var pos = p ? T('Konumum:') + ' ' + Hesap.toDMS(p.lat, p.lon) + ' (' + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) + '), ±' + Math.round(p.acc) + ' m, ' + hm(new Date(p.t)) + '. https://maps.google.com/?q=' + p.lat.toFixed(5) + ',' + p.lon.toFixed(5)
+      : T('Konum alınamadı.');
+    if (kind === 'drill') return T('TATBİKAT – bu gerçek değil.') + ' ' + T('GÜVENDEYİM.') + ' ' + pos + ' (' + T('Hazırlık') + ')';
+    return (kind === 'ok' ? T('GÜVENDEYİM.') : T('YARDIM LAZIM! Lütfen 112’ye bildir.')) + ' ' + pos + ' (' + T('Hazırlık') + ')';
+  }
+  function smsSend(kind, btn) {
+    var nums = smsNumbers();
+    function go(p) {
+      var body = encodeURIComponent(smsBody(kind, p));
+      var url = 'sms:' + nums.join(',') + (IOS ? '&body=' : '?body=') + body;
+      if (window.__hzSmsHook) window.__hzSmsHook(url); else location.href = url; // kanca yalnızca testlerde tanımlı
+      if (btn) btn.dataset.busy = '';
+    }
+    var p = S.pos;
+    if (p && Date.now() - p.t < 15 * 60000) return go(p);
+    // konum yoksa ya da eskiyse 20 saniyeye kadar bekle
+    startGPS();
+    if (btn) { btn.dataset.busy = '1'; var old = btn.querySelector('small'); if (old) old.textContent = T('Konum alınıyor… (en çok 20 sn)'); }
+    var t0 = Date.now(), iv = setInterval(function () {
+      if ((S.pos && Date.now() - S.pos.t < 60000) || Date.now() - t0 > 20000) { clearInterval(iv); go(S.pos && Date.now() - S.pos.t < 24 * 36e5 ? S.pos : null); }
+    }, 500);
+  }
+  function smsButtons() {
+    var n = smsNumbers().length;
+    return '<div class="smsrow"><button class="smsbtn ok" id="smsok">' + ic('sms', 28) + '<span><b>Güvendeyim</b><small>' + (n ? n + ' kişiye konumlu SMS' : 'Konumlu SMS, kişiyi sen seç') + '</small></span></button>' +
+      '<button class="smsbtn help" id="smshelp">' + ic('sms', 28) + '<span><b>Yardım lazım</b><small>' + (n ? n + ' kişiye konumlu SMS' : 'Konumlu SMS, kişiyi sen seç') + '</small></span></button></div>' +
+      (n ? '' : '<p class="small mute" style="margin:6px 2px 0">' + T('Kişileri bir kez kaydet:') + ' <a href="#canta" id="smsset">' + T('Çantam › Aile planı › Haber verilecek telefonlar') + '</a></p>');
+  }
+  function bindSms() {
+    var o = $('#smsok'), h = $('#smshelp');
+    if (o) o.onclick = function () { smsSend('ok', o); };
+    if (h) h.onclick = function () { smsSend('help', h); };
+    var st = $('#smsset'); if (st) st.onclick = function () { setTimeout(function () { var e = $('#f_sms1'); if (e) { e.scrollIntoView({ block: 'center' }); e.focus(); } }, 120); };
+  }
+
   function openSOS() {
     startGPS();
     var med = store.get('med', {});
@@ -360,6 +407,7 @@
       (medLine ? '<p style="margin-top:12px;font-weight:700">' + esc(medLine) + '</p>' : '') +
       '<div class="ov-row">' +
       '<a class="btn" href="tel:112" style="font-size:22px;font-weight:800">112 ara</a>' +
+      '<button class="btn" id="ovsms">SMS ile konumu gönder</button>' +
       '<button class="btn" id="ovsiren">Siren: kapalı</button>' +
       '<button class="btn" id="ovtorch">Fener: deneniyor…</button>' +
       '</div><p style="margin-top:14px;font-size:13px;opacity:.85">Ekran SOS ritminde yanıp söner. Kurtarıcıya koordinatı oku.</p>',
@@ -377,6 +425,7 @@
           b.textContent = ok ? 'Fener: açık' : 'Fener: bu cihazda yok';
           b.onclick = function () { if (!torch.track) return; useTorch = !useTorch; if (!useTorch) torchSet(false); b.textContent = useTorch ? 'Fener: açık' : 'Fener: kapalı'; };
         });
+        $('#ovsms').onclick = function () { smsSend('help'); };
         $('#ovsiren').onclick = function () { sirenOn = !sirenOn; sirenSet(sirenOn); this.textContent = sirenOn ? 'Siren: açık' : 'Siren: kapalı'; };
       },
       function () { stopPlayer(); sirenSet(false); torchSet(false); torchRelease(); }
@@ -466,7 +515,7 @@
   // ---------- Gezinme ----------
   var NAV = [
     ['home', 'Ana', 'home'], ['ilk', 'İlk yardım', 'aid'], ['afet', 'Afet rehberi', 'quake'], ['harita', 'Harita', 'map'], ['konum', 'Konum & pusula', 'pin'],
-    ['mors', 'Mors & sinyal', 'morse'], ['telsiz', 'Telsiz', 'radio'], ['hava', 'Hava bozuyor mu?', 'cloud'], ['gok', 'Gök & hava', 'sky'], ['yasam', 'Hayatta kalma', 'fire'],
+    ['mors', 'Mors & sinyal', 'morse'], ['telsiz', 'Telsiz', 'radio'], ['hava', 'Hava bozuyor mu?', 'cloud'], ['tatbikat', 'Tatbikat & test', 'check'], ['gok', 'Gök & hava', 'sky'], ['yasam', 'Hayatta kalma', 'fire'],
     ['canta', 'Çantam & plan', 'bag'], ['araclar', 'Araçlar', 'tool'], ['ara', 'Ara', 'search']
   ];
   var TABS = [['home', 'Ana', 'home'], ['rehber', 'Rehber', 'book'], ['harita', 'Harita', 'map'], ['konum', 'Konum', 'pin'], ['araclar', 'Araçlar', 'tool'], ['ara', 'Ara', 'search']];
@@ -492,6 +541,7 @@
       ['mors', 'Mors & sinyal', 'Fener, ses, ekran', 'morse', '#F5A524'],
       ['telsiz', 'Telsiz', 'Frekans, Mayday, fonetik', 'radio', '#B9A4FF'],
       ['hava', 'Hava bozuyor mu?', 'Gözlemle fırtına uyarısı', 'cloud', '#7CC4FF'],
+      ['tatbikat', 'Tatbikat & test', 'Deprem tatbikatı, bilgi testi', 'check', '#5FD39A'],
       ['gok', 'Gök & hava', 'Güneş, ay, rüzgâr, bulut', 'sky', '#5FD3C6'],
       ['yasam', 'Hayatta kalma', 'Su, ateş, barınak, yön', 'fire', '#F08A5D'],
       ['canta', 'Çantam & plan', 'Liste, tıbbi kart, aile', 'bag', '#5FD39A'],
@@ -507,11 +557,10 @@
         '<section class="sos" aria-label="Acil durum"><button class="sosbtn" id="sosbtn">SOS</button><div class="txt"><h3>Acil durum modu</h3>' +
         '<p class="mute small">Ekran ve fener SOS ritminde yanıp söner, ekranda konumun büyük yazılır. İstersen siren de çalar.</p></div>' +
         '<div class="call"><a class="callbtn" href="tel:112">112<span>Tüm acil durumlar</span></a><a class="callbtn" href="tel:114">114<span>Zehir danışma</span></a></div></section>' +
+        smsButtons() +
         '<a class="row" id="tacard" href="#konum" style="margin-top:12px;border-color:#1F5A38;background:#12201A">' + TA_ICON.replace('width="22" height="22"', 'width="36" height="36"') + '<span class="grow"><b>Toplanma alanım</b><small id="tainfo">Henüz kaydetmedin. Dokun ve resmi alanını ekle.</small></span>' + ic('chev') + '</a>' +
         '<a class="row" href="#hava" style="margin-top:8px;border-color:#2B4A63;background:#101A22">' + WX_ICON + '<span class="grow"><b>Hava bozuyor mu?</b><small>Gökyüzüne bak, gördüklerine dokun</small></span>' + ic('chev') + '</a>' +
-        '<h2>Modüller</h2><div class="grid">' + mods.map(function (x) {
-          return '<a class="tile" href="#' + x[0] + '"><span class="ic" style="color:' + x[4] + '">' + ic(x[3]) + '</span><b>' + x[1] + '</b><small>' + x[2] + '</small></a>';
-        }).join('') + '</div>' +
+        '<h2>Modüller</h2><div class="grid">' + mods.map(tile).join('') + '</div>' +
         '<h2>Bugün · ' + esc(h.src) + '</h2><div class="grid">' +
         '<div class="card stat"><div class="k">GÜN BATIMI <span class="tag">HESAP</span></div><div class="v" style="color:var(--acc)">' + hm(t.sunset) + '</div><div class="small mute">Kalan ışık: ' + left + '</div></div>' +
         '<div class="card stat"><div class="k">GÜN DOĞUMU <span class="tag">HESAP</span></div><div class="v">' + hm(t.sunrise) + '</div><div class="small mute">Alacakaranlık ' + hm(t.dusk) + '</div></div>' +
@@ -521,6 +570,7 @@
         '<p class="src">Sürüm ' + VER + ' · <span>Bu bilgilerin hiçbiri internetten gelmez: güneş ve ay formülle hesaplanır, konum uydudan alınır. <a href="#hakkinda">Nasıl çalışır?</a></span></p>',
       bind: function () {
         $('#sosbtn').onclick = openSOS;
+        bindSms();
         $('#tacard').onclick = function (e) { var n = nearestAssembly(); if (n) store.set('target', { name: n.w.name, lat: n.w.lat, lon: n.w.lon }); else { e.preventDefault(); location.hash = 'konum'; setTimeout(function () { var t = document.getElementById('toplanma'); if (t) t.scrollIntoView(); }, 50); } };
         $('#langbtn').onclick = function () { setLang(LANG === 'tr' ? 'en' : 'tr'); };
         if ($('#iosTipX')) $('#iosTipX').onclick = function () { store.set('iosTip', true); $('#iosTip').remove(); };
@@ -547,33 +597,58 @@
     c.innerHTML = off + gps + bat;
   }
 
+  // Rehber listesi: filtre çipleri, 30 saniyede özet, öncelik etiketi
+  var PRI = { 1: ['HAYATİ', 'pri1'], 2: ['ÖNEMLİ', 'pri2'], 3: ['BİLGİ', 'pri3'] };
+  function priTag(g) { var p = PRI[g.pri || 3]; return '<span class="ptag ' + p[1] + '">' + p[0] + '</span>'; }
+  function guideRow(g) {
+    return '<a class="row grow-row" href="#g-' + g.id + '" style="border-left:5px solid ' + CATS[g.cat].color + '"><span class="grow"><span class="rtitle"><b>' + esc(g.title) + '</b> ' + priTag(g) + '</span>' +
+      '<small>' + esc(g.q) + '</small></span>' + ic('chev') + '</a>';
+  }
+  var FILTERS = [['hepsi', 'Tümü'], ['hayati', 'Hayati'], ['ilk', 'İlk yardım'], ['afet', 'Afet'], ['yasam', 'Doğa'], ['deniz', 'Deniz']];
+  function filterGuides(f) {
+    return GUIDES.filter(function (g) { return f === 'hepsi' || (f === 'hayati' ? g.pri === 1 : g.cat === f); })
+      .sort(function (x, y) { return (x.pri || 3) - (y.pri || 3); });
+  }
   V.rehber = function () {
-    return { html: header('Rehberler', 'TÜM İÇERİK CİHAZDA') + '<div class="list">' + ['ilk', 'afet', 'yasam', 'deniz'].map(function (c) {
-      var n = GUIDES.filter(function (g) { return g.cat === c; }).length;
-      return '<a class="row" href="#' + c + '"><span class="dot" style="background:' + CATS[c].color + '"></span><span class="grow"><b>' + CATS[c].name + '</b><small>' + n + ' konu</small></span>' + ic('chev') + '</a>';
-    }).join('') +
-      '<a class="row" href="#mors"><span class="dot" style="background:#F5A524"></span><span class="grow"><b>Mors & sinyal</b><small>Çevirici, alfabe, yer-hava işaretleri</small></span>' + ic('chev') + '</a>' +
-      '<a class="row" href="#telsiz"><span class="dot" style="background:#B9A4FF"></span><span class="grow"><b>Telsiz</b><small>Frekanslar, Mayday, NATO fonetik</small></span>' + ic('chev') + '</a>' +
-      '<a class="row" href="#hava"><span class="dot" style="background:#7CC4FF"></span><span class="grow"><b>Hava bozuyor mu?</b><small>Gözlemle fırtına uyarısı</small></span>' + ic('chev') + '</a>' +
-      '<a class="row" href="#gok"><span class="dot" style="background:#5FD3C6"></span><span class="grow"><b>Gök & hava</b><small>Güneş, ay, Bofor, bulutlar</small></span>' + ic('chev') + '</a>' +
-      '<a class="row" href="#canta"><span class="dot" style="background:#5FD39A"></span><span class="grow"><b>Çantam & plan</b><small>Deprem çantası, tıbbi kart, aile planı</small></span>' + ic('chev') + '</a>' +
-      '</div>' };
+    var f = store.get('rflt', 'hepsi');
+    return {
+      html: header('Rehberler', GUIDES.length + ' KONU · TÜM İÇERİK CİHAZDA') +
+        '<div class="fchips" role="tablist" aria-label="Rehber filtresi">' + FILTERS.map(function (x) {
+          var n = filterGuides(x[0]).length;
+          return '<button class="fchip' + (x[0] === f ? ' on' : '') + '" role="tab" aria-selected="' + (x[0] === f) + '" data-f="' + x[0] + '">' + x[1] + ' <span>' + n + '</span></button>';
+        }).join('') + '</div>' +
+        '<div class="list" id="glist"></div>' +
+        '<h2>Araçlar ve bilgiler</h2><div class="grid">' + [
+          ['tatbikat', 'Tatbikat & test', 'Deprem tatbikatı, bilgi testi', 'check', '#5FD39A'], ['hava', 'Hava bozuyor mu?', 'Gözlemle fırtına uyarısı', 'cloud', '#7CC4FF'],
+          ['mors', 'Mors & sinyal', 'Çevirici, işaretler', 'morse', '#F5A524'], ['telsiz', 'Telsiz', 'Frekans, Mayday', 'radio', '#B9A4FF'],
+          ['gok', 'Gök & hava', 'Güneş, ay, Bofor', 'sky', '#5FD3C6'], ['canta', 'Çantam & plan', 'Çanta, tıbbi kart, aile', 'bag', '#5FD39A']
+        ].map(tile).join('') + '</div>',
+      bind: function () {
+        function draw(fl) {
+          $('#glist').innerHTML = filterGuides(fl).map(guideRow).join('');
+          $$('.fchip').forEach(function (b) { var on = b.getAttribute('data-f') === fl; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+        }
+        $$('.fchip').forEach(function (b) { b.onclick = function () { var fl = b.getAttribute('data-f'); store.set('rflt', fl); draw(fl); }; });
+        draw(f);
+      }
+    };
   };
 
   function catView(cat) {
     return function () {
-      var list = GUIDES.filter(function (g) { return g.cat === cat; });
-      return { html: header(CATS[cat].name, list.length + ' KONU', 'rehber') + '<div class="list">' + list.map(function (g) {
-        return '<a class="row" href="#g-' + g.id + '"><span class="dot" style="background:' + CATS[cat].color + '"></span><span class="grow"><b>' + esc(g.title) + '</b>' +
-          (g.tag ? ' <span class="tag red">' + esc(g.tag) + '</span>' : '') + '<small>' + esc(g.sum) + '</small></span>' + ic('chev') + '</a>';
-      }).join('') + '</div>' + (cat === 'ilk' ? '<p class="src">Ciddi durumlarda önce 112’yi ara. Telefonu hoparlöre alırsan görevli de adım adım yönlendirir.</p>' : '') };
+      var list = GUIDES.filter(function (g) { return g.cat === cat; }).sort(function (x, y) { return (x.pri || 3) - (y.pri || 3); });
+      return { html: header(CATS[cat].name, list.length + ' KONU', 'rehber') + '<div class="list">' + list.map(guideRow).join('') + '</div>' +
+        (cat === 'ilk' ? '<p class="src">Ciddi durumlarda önce 112’yi ara. Telefonu hoparlöre alırsan görevli de adım adım yönlendirir.</p>' : '') };
     };
   }
   V.ilk = catView('ilk'); V.afet = catView('afet'); V.yasam = catView('yasam'); V.deniz = catView('deniz');
 
   function guideView(g) {
-    var n = 0, html = header(g.title, CATS[g.cat].name.toLocaleUpperCase('tr') + (g.tag ? ' · ' + g.tag : ''), g.cat) +
-      '<p class="mute" style="margin-bottom:12px">' + esc(g.sum) + '</p>' +
+    var words = (g.title + ' ' + g.steps.map(function (s) { return s.g || s.join(' '); }).join(' ') + ' ' + (g.dont || []).join(' ')).split(/\s+/).length;
+    var mins = Math.max(1, Math.round(words / 160));
+    var n = 0, html = '<div class="gband" style="background:' + CATS[g.cat].color + '"></div>' + header(g.title, CATS[g.cat].name.toLocaleUpperCase('tr') + (g.tag ? ' · ' + g.tag : ''), g.cat) +
+      '<div class="gmeta">' + priTag(g) + '<span class="small mute">' + esc(g.sum) + '</span><span class="small mute">· ' + mins + ' dk okuma</span></div>' +
+      '<div class="quick" style="border-color:' + CATS[g.cat].color + '"><div class="eyebrow" style="color:' + CATS[g.cat].color + '">30 SANİYEDE</div><p>' + esc(g.q) + '</p></div>' +
       '<div class="btns" style="margin-bottom:14px"><button class="btn" id="speak">Sesli oku</button>' + (g.cat === 'ilk' ? '<a class="btn red" href="tel:112">112 ara</a>' : '') + '</div>';
     if (g.metronome) html += '<div class="card" style="margin-bottom:12px"><div class="eyebrow">KALP MASAJI RİTMİ · DAKİKADA 110</div>' +
       '<div class="big" id="metro" aria-live="polite">Hazır</div><div class="btns"><button class="btn pri" id="mstart">Ritmi başlat</button>' +
@@ -1196,6 +1271,8 @@
         field('m_disease', 'Kronik hastalıklar', med.disease) + field('m_meds', 'Düzenli ilaçlar ve dozları', med.meds) + field('m_ice1', 'Acil durumda aranacak kişi', med.ice1, 'Ad · telefon', 'text') + field('m_ice2', 'İkinci kişi', med.ice2, 'Ad · telefon') + field('m_note', 'Not (organ bağışı, protez, gebelik…)', med.note) +
         '<div class="btns" style="margin-top:12px"><button class="btn pri" id="medshow">Tam ekran göster</button><button class="btn" id="medlock">Kilit ekranı görseli yap</button><button class="btn" id="medshare">Paylaş</button><button class="btn" id="medqr">QR kod</button></div><p class="small mute" style="margin-top:6px">SOS ekranında kan grubu ve alerji de gösterilir. Bilgiler yalnızca bu cihazda kalır.' + (IOS ? ' iPhone’da <b>Sağlık › Tıbbi Kimlik</b>’i de doldurmayı unutma.' : '') + '</p></div>' +
         '<h2>Aile afet planı</h2><div class="card">' + field('f_meet1', 'Buluşma noktası 1 (mahallede)', fam.meet1, 'Örn: Okul bahçesi / toplanma alanı') + field('f_meet2', 'Buluşma noktası 2 (mahalle dışında)', fam.meet2) +
+        '<label style="margin-top:14px"><b style="color:var(--ink)">Haber verilecek telefonlar</b> · Güvendeyim / Yardım lazım SMS’i bu numaralara gider</label>' +
+        [1, 2, 3, 4, 5].map(function (k) { return '<input id="f_sms' + k + '" type="tel" inputmode="tel" autocomplete="off" style="margin-top:6px" placeholder="' + (k === 1 ? 'Örn: 0532 123 45 67' : 'Telefon ' + k) + '" value="' + esc((fam.sms || [])[k - 1] || '') + '">'; }).join('') +
         field('f_out', 'Şehir dışındaki irtibat kişisi', fam.out, 'Hatlar yoğunken herkes bu kişiye haber verir') + field('f_school', 'Okul / iş adresleri', fam.school) +
         '<label for="f_notes">Diğer notlar</label><textarea id="f_notes" placeholder="Vana yeri, evcil hayvan, yaşlı bakımı…">' + esc(fam.notes || '') + '</textarea>' +
         '<div class="btns" style="margin-top:12px"><button class="btn" id="famshare">Planı ailemle paylaş</button><button class="btn" id="famqr">QR kod</button></div><p class="small mute" style="margin-top:6px">iPhone’lar arasında AirDrop internetsiz de çalışır. QR kod ise her telefonla çalışır: karşıdaki kamerayı koda tutar.</p></div>',
@@ -1217,6 +1294,9 @@
         $('#cp').oninput = calcUpd; $('#cd').oninput = calcUpd; calcUpd();
         ['name', 'blood', 'allergy', 'disease', 'meds', 'ice1', 'ice2', 'note'].forEach(function (k) {
           $('#m_' + k).oninput = function () { var m = store.get('med', {}); m[k] = this.value; store.set('med', m); };
+        });
+        [1, 2, 3, 4, 5].forEach(function (k) {
+          $('#f_sms' + k).oninput = function () { var f = store.get('family', {}); f.sms = f.sms || []; f.sms[k - 1] = this.value; store.set('family', f); };
         });
         ['meet1', 'meet2', 'out', 'school', 'notes'].forEach(function (k) {
           $('#f_' + k).oninput = function () { var f = store.get('family', {}); f[k] = this.value; store.set('family', f); };
@@ -1337,6 +1417,7 @@
           ['konum', 'Konum ve pusula', 'Konum & pusula', 'gps koordinat mgrs utm pusula kuzey isaret noktasi kayboldum hedef', 'location coordinates compass north waypoint lost target'],
           ['konum', 'Afet toplanma alanlarım', 'Konum & pusula', 'toplanma alani afet acil toplanma e-devlet deprem bulusma', 'assembly area emergency meeting point earthquake'],
           ['gok', 'Gök ve hava', 'Gök & hava', 'gunes ay dolunay gun batimi gun dogumu bofor ruzgar samandira iala deniz', 'sun moon sunset sunrise beaufort wind buoy sea'],
+          ['tatbikat', 'Tatbikat ve bilgi testi', 'Tatbikat & test', 'tatbikat deprem tatbikati test bilgi testi soru quiz', 'drill earthquake drill quiz test questions'],
           ['hava', 'Hava bozuyor mu?', 'Gözlemle fırtına uyarısı', 'hava bozuyor firtina simsek gok gurultusu bulut ruzgar yagmur yildirim', 'weather storm thunder lightning cloud wind rain'],
           ['canta', 'Çantam ve plan', 'Çantam & plan', 'canta deprem cantasi liste su stok tibbi kart kan grubu alerji aile plan bulusma kilit ekrani', 'bag kit checklist water stock medical card blood allergy family plan lock screen'],
           ['araclar', 'Araçlar', 'Araçlar', 'fener siren dudük kirmizi isik gece modu yedek dil ingilizce', 'flashlight torch siren whistle red light night mode backup language english'],
@@ -1388,6 +1469,105 @@
     };
   };
 
+  // ---------- Tatbikat ve bilgi testi ----------
+  var QUIZ = [["Yetişkinde kalp masajı dakikada kaç bası olmalı?", ["60–80", "100–120", "150–180"], 1, "Dakikada 100–120 bası, 5–6 cm derinlik. Uygulamadaki ritim 110."], ["Yetişkinde göğüs ne kadar derine bastırılmalı?", ["2–3 cm", "5–6 cm", "8–10 cm"], 1, "Yaklaşık 5–6 cm. Kırık kaburga korkusuyla yavaşlama."], ["Ciddi kanamada ilk yapılacak şey nedir?", ["Hemen turnike takmak", "Yaraya temiz bezle sert ve kesintisiz bastırmak", "Yaraya kahve ya da toz basmak"], 1, "Önce doğrudan baskı. Kol ya da bacakta kanama durmazsa turnike."], ["Turnike nereye takılır?", ["Yaranın 5–7 cm üstüne, kalbe yakın tarafa", "Yaranın altına", "Dirsek ya da diz ekleminin üstüne"], 0, "Yaranın 5–7 cm üstüne, eklem üstüne değil. Takılma saatini yaz."], ["Boğulan yetişkin öksüremiyor ve konuşamıyorsa ne yaparsın?", ["Su içiririm", "5 sırt vuruşu, ardından 5 karın baskısı", "Sırtüstü yatırıp beklerim"], 1, "Cisim çıkana dek 5 sırt vuruşu ve 5 karın baskısını sürdür."], ["Bebekte boğulmada hangisi YAPILMAZ?", ["Sırt vuruşu", "Göğüs basısı", "Karın baskısı"], 2, "Bebekte karın baskısı yapılmaz: 5 sırt vuruşu ve 5 göğüs basısı."], ["Yanık için doğru ilk yardım hangisi?", ["Diş macunu sürmek", "Buz koymak", "10–20 dakika serin akan suyla soğutmak"], 2, "Serin akan su; buz, yağ, diş macunu, yoğurt yok."], ["Deprem sırasında evdeysen ne yaparsın?", ["Hemen dışarı koşarım", "Merdivene giderim", "Çök – Kapan – Tutun"], 2, "Sarsıntı bitene dek sağlam bir eşyanın yanında çök, başını ve enseni koru, tutun."], ["Depremden sonra gaz kokusu alıyorsun. Ne yaparsın?", ["Işığı açıp bakarım", "Kibritle kaçağı ararım", "Ateş yakmam, düğmelere dokunmam, vanayı kapatıp çıkarım"], 2, "Kıvılcım patlamaya yol açabilir. Vanayı kapat, dışarı çık."], ["Enkaz altında sesini duyurmanın en iyi yolu hangisi?", ["Sürekli bağırmak", "Boruya ya da duvara 3’erli vurmak, düdük çalmak", "Telefonla durmadan aramak"], 1, "Bağırmak enerjini ve havanı tüketir; vuruş ve düdük daha uzağa ulaşır."], ["Ne kadar akan su bir insanı düşürebilir?", ["15 cm", "1 metre", "2 metre"], 0, "Yalnızca 15 cm akan su insanı, 60 cm su aracı sürükleyebilir."], ["Suyu kaynatarak arıtırken ne kadar kaynatmalısın?", ["10 saniye", "Fokur fokur 1 dakika", "Ilıyınca yeter"], 1, "1 dakika fokur fokur kaynat; 2000 m üstünde 3 dakika."], ["Şimşekle gök gürültüsü arası 30 saniyeden kısaysa?", ["Yürümeye devam ederim", "Hemen sığınağa girerim", "Tek bir ağacın altına sığınırım"], 1, "30-30 kuralı: sığın, son gürültüden 30 dakika sonra çık. Ağaç altı tehlikelidir."], ["Bilinci kapalı ama normal nefes alan biri için ne yaparsın?", ["Kalp masajı", "Koma pozisyonu ve sürekli izlem", "Ağzından su veririm"], 1, "Yan yatır, başı geride tut, nefesini izle; nefes durursa kalp masajı."], ["Ulusal Zehir Danışma Merkezi’nin numarası kaç?", ["110", "114", "155"], 1, "Zehirlenmelerde 114; acil durumlarda 112."], ["Orman yangınında hangi yöne kaçarsın?", ["Yokuş yukarı", "Rüzgârın tersine ve yanlara", "Rüzgârla aynı yöne"], 1, "Ateş rüzgârla ve yokuş yukarı hızlı ilerler."], ["Kutup Yıldızı hangi yönü gösterir?", ["Kuzey", "Güney", "Doğu"], 0, "Büyük Ayı’nın kepçe ucundaki iki yıldızın hattını 5 kat uzat."], ["Gece bir teknenin yalnızca kırmızı ışığını görüyorsan neresine bakıyorsun?", ["Sağ tarafına (sancak)", "Sol tarafına (iskele)", "Arkasına"], 1, "Kırmızı iskele (sol), yeşil sancak (sağ)."], ["Sıcak çarpmasında bilinci bulanık birine ne yaparsın?", ["Ateş düşürücü veririm", "112’yi arar, serin yere alıp hızla soğuturum", "Sıkıca örterim"], 1, "Sıcak çarpması acildir; ateş düşürücü işe yaramaz."], ["Hipotermide ne yapılmaz?", ["Islak giysiyi değiştirmek", "Gövdeyi ılık şişeyle ısıtmak", "Alkol vermek ve uzuvları ovmak"], 2, "Alkol ve ovma zararlıdır; nazik davran, gövdeden ısıt."]];
+  V.tatbikat = function () {
+    var last = store.get('drillLast', null), best = store.get('quizBest', null);
+    return {
+      html: header('Tatbikat & test', 'HAZIRLIĞINI DENE', 'home') +
+        '<div class="grid2">' +
+        '<div class="card tcard" style="--tc:#E5484D"><div class="eyebrow">DEPREM TATBİKATI</div><h3 style="margin-top:4px">Adım adım, evdekilerle birlikte</h3>' +
+        '<p class="small mute" style="margin-top:6px">Telefon sarsıntı alarmı çalar; Çök – Kapan – Tutun, çıkış, toplanma alanı ve haber verme adımlarını sırayla yaparsınız. 5–10 dakika sürer.</p>' +
+        '<p class="small" style="margin-top:8px">Son tatbikat: <b>' + (last ? new Date(last.t).toLocaleDateString(LOC) + ' · ' + dur(last.ms) : T('hiç')) + '</b></p>' +
+        '<button class="btn red" id="drillgo" style="width:100%;margin-top:10px">Tatbikatı başlat</button></div>' +
+        '<div class="card tcard" style="--tc:#5FD39A"><div class="eyebrow">BİLGİ TESTİ</div><h3 style="margin-top:4px">10 soru, açıklamalı</h3>' +
+        '<p class="small mute" style="margin-top:6px">İlk yardım, deprem, sel, yangın ve doğa sorularından her seferinde rastgele 10 tanesi gelir. Yanlış cevapta doğrusu ve nedeni gösterilir.</p>' +
+        '<p class="small" style="margin-top:8px">En iyi sonucun: <b>' + (best != null ? best + ' / 10' : T('henüz yok')) + '</b></p>' +
+        '<button class="btn pri" id="quizgo" style="width:100%;margin-top:10px">Teste başla</button></div></div>' +
+        '<div id="tstage" style="margin-top:14px"></div>' +
+        '<p class="src">Tatbikatı yılda en az iki kez, mümkünse gece de yapın. Testteki bilgiler uygulamadaki rehberlerle aynı kaynaklara dayanır.</p>',
+      bind: function () {
+        var st = $('#tstage'), timer = null, t0 = 0;
+        function stop() { if (timer) { clearInterval(timer); timer = null; } keepAwake(false); }
+        stopFns.push(stop);
+        // ---- Deprem tatbikatı ----
+        var DSTEP = [
+          ['SARSINTI!', 'ÇÖK – KAPAN – TUTUN', 'Sağlam bir masanın altına ya da iç duvar dibine çök, başını ve enseni kollarınla koru, sarsıntı bitene dek tutun.', 'afet-cok'],
+          ['Sarsıntı durdu', 'Hazırlan', null, null, ['Ayakkabını giy (cam kırıkları)', 'El fenerini al', 'Gaz vanasının ve şalterin yerini göster (tatbikatta kapatma)', 'Deprem çantanı al', 'Yaralı var mı, kontrol et']],
+          ['Binadan çık', 'Merdivenle, sakin', 'Asansör kullanma. Kapıları kapatarak çık; dışarıda bina, duvar ve direklerden uzak dur.'],
+          ['Toplanma alanına git', '', null],
+          ['Ailene haber ver', 'Kısa mesaj, arama değil', 'Gerçek bir depremde burada “Güvendeyim” SMS’ini gönderirdin. İstersen “TATBİKAT” yazan bir deneme mesajı gönder.']
+        ];
+        function drill(i) {
+          stop(); keepAwake(true);
+          if (i === 0) {
+            t0 = Date.now(); var left = 40;
+            st.innerHTML = '<div class="card dstage" style="border-color:#E5484D"><div class="shake"><div class="eyebrow" style="color:#FF8A8A">' + T(DSTEP[0][0]) + '</div><h2 class="dbig">' + T(DSTEP[0][1]) + '</h2>' +
+              (window.KNOTS && KNOTS['afet-cok'] ? '<div style="max-width:420px">' + knotSvg(KNOTS['afet-cok'][0][1], KNOTS['afet-cok'][0][0]) + '</div>' : '') + '</div>' +
+              '<p style="margin-top:8px">' + T(DSTEP[0][2]) + '</p><div class="big" id="dcnt" aria-live="polite">40</div><button class="btn pri" id="dnext" style="width:100%">Sarsıntı bitti</button></div>';
+            timer = setInterval(function () { left--; var e = $('#dcnt'); if (!e) return stop(); e.textContent = left > 0 ? left : T('Bitti'); if (left > 0) click(left <= 5 ? 1400 : 900, 0.08); else { clearInterval(timer); timer = null; } }, 1000);
+          } else if (i === 1) {
+            st.innerHTML = '<div class="card dstage"><div class="eyebrow">2 / 5</div><h2 class="dbig">' + T(DSTEP[1][0]) + '</h2><p class="mute">' + T(DSTEP[1][1]) + '</p><div class="list" style="margin-top:10px">' +
+              DSTEP[1][4].map(function (x, k) { return '<label class="check"><input type="checkbox" data-dc="' + k + '"><span><b>' + T(x) + '</b></span></label>'; }).join('') +
+              '</div><button class="btn pri" id="dnext" style="width:100%;margin-top:12px" disabled>Hepsi tamam, devam</button></div>';
+            $$('[data-dc]').forEach(function (c) { c.onchange = function () { $('#dnext').disabled = !$$('[data-dc]').every(function (x) { return x.checked; }); }; });
+          } else if (i === 2) {
+            st.innerHTML = '<div class="card dstage"><div class="eyebrow">3 / 5</div><h2 class="dbig">' + T(DSTEP[2][0]) + '</h2><p class="mute">' + T(DSTEP[2][1]) + '</p><p style="margin-top:8px">' + T(DSTEP[2][2]) + '</p><div class="big" id="dclock"></div><button class="btn pri" id="dnext" style="width:100%">Dışarıdayım</button></div>';
+            var tick = function () { var e = $('#dclock'); if (e) e.textContent = Math.floor((Date.now() - t0) / 60000) + ':' + pad(Math.floor((Date.now() - t0) / 1000) % 60); };
+            tick(); timer = setInterval(tick, 1000);
+          } else if (i === 3) {
+            var n = nearestAssembly();
+            st.innerHTML = '<div class="card dstage"><div class="eyebrow">4 / 5</div><h2 class="dbig">' + T(DSTEP[3][0]) + '</h2>' +
+              (n ? '<div class="row" style="margin-top:10px">' + TA_ICON + '<span class="grow"><b>' + esc(n.w.name) + '</b><small>' + (n.d != null ? Hesap.fmtDist(n.d) + ' · ' + Math.round(n.b) + '° ' + Hesap.compassName(n.b) : '') + '</small></span></div><p class="small mute" style="margin-top:6px">' + T('Yürüyerek git; yolda bina ve direklerden uzak dur. Gerçekte pusula seni yönlendirir.') + '</p>'
+                : '<p style="margin-top:8px">' + T('Kayıtlı toplanma alanın yok. Tatbikattan sonra e-Devlet’ten öğrenip Konum › Afet toplanma alanlarım bölümüne ekle.') + '</p>') +
+              '<button class="btn pri" id="dnext" style="width:100%;margin-top:12px">Vardım</button></div>';
+          } else if (i === 4) {
+            st.innerHTML = '<div class="card dstage"><div class="eyebrow">5 / 5</div><h2 class="dbig">' + T(DSTEP[4][0]) + '</h2><p class="mute">' + T(DSTEP[4][1]) + '</p><p style="margin-top:8px">' + T(DSTEP[4][2]) + '</p>' +
+              '<div class="btns" style="margin-top:12px"><button class="btn" id="dsms">Deneme SMS’i gönder</button><button class="btn pri" id="dnext">Tatbikatı bitir</button></div></div>';
+            $('#dsms').onclick = function () { smsSend('drill', this); };
+          } else {
+            var ms = Date.now() - t0; store.set('drillLast', { t: Date.now(), ms: ms });
+            st.innerHTML = '<div class="card dstage" style="border-color:#1F8F4E"><div class="eyebrow" style="color:#5FD39A">' + T('TATBİKAT TAMAM') + '</div><h2 class="dbig">' + dur(ms) + '</h2>' +
+              '<p>' + T('Tebrikler. Konuşun: Neler aksadı? Fener ve ayakkabı yerinde miydi? Çanta eksik mi? Toplanma alanını herkes biliyor mu?') + '</p>' +
+              '<p class="small mute" style="margin-top:6px">' + T('6 ay sonra tekrarlayın; bir sonrakini gece, ışıklar kapalıyken deneyin.') + '</p></div>';
+            keepAwake(false); return;
+          }
+          var nx = $('#dnext'); if (nx) nx.onclick = function () { drill(i + 1); };
+          st.scrollIntoView({ block: 'start' });
+        }
+        $('#drillgo').onclick = function () { drill(0); };
+        // ---- Bilgi testi ----
+        $('#quizgo').onclick = function () {
+          stop();
+          var pool = QUIZ.map(function (q, k) { return k; }).sort(function () { return Math.random() - 0.5; }).slice(0, 10), qi = 0, score = 0;
+          function show() {
+            if (qi >= pool.length) {
+              var b = store.get('quizBest', null); if (b == null || score > b) store.set('quizBest', score);
+              st.innerHTML = '<div class="card dstage"><div class="eyebrow">' + T('SONUÇ') + '</div><h2 class="dbig">' + score + ' / 10</h2><p>' + T(score >= 9 ? 'Çok iyi! Bilgin sağlam.' : score >= 6 ? 'İyi. Yanlış yaptığın konuların rehberlerine bir göz at.' : 'Rehberleri okuyup tekrar dene; panik anında bu bilgiler hayat kurtarır.') + '</p>' +
+                '<button class="btn pri" id="qagain" style="width:100%;margin-top:12px">Yeniden dene</button></div>';
+              $('#qagain').onclick = $('#quizgo').onclick; return;
+            }
+            var q = QUIZ[pool[qi]];
+            st.innerHTML = '<div class="card dstage"><div class="qbar"><div style="width:' + (qi / pool.length * 100) + '%"></div></div><div class="eyebrow" style="margin-top:8px">' + T('SORU') + ' ' + (qi + 1) + ' / 10</div><h3 class="qtext">' + esc(q[0]) + '</h3><div class="list" style="margin-top:10px">' +
+              q[1].map(function (o, k) { return '<button class="qopt" data-q="' + k + '">' + esc(o) + '</button>'; }).join('') + '</div><div id="qfb"></div></div>';
+            $$('[data-q]').forEach(function (b) {
+              b.onclick = function () {
+                var k = +b.getAttribute('data-q'), ok = k === q[2];
+                if (ok) score++;
+                $$('[data-q]').forEach(function (x) { x.disabled = true; var j = +x.getAttribute('data-q'); if (j === q[2]) x.classList.add('right'); else if (j === k) x.classList.add('wrong'); });
+                $('#qfb').innerHTML = '<div class="note' + (ok ? ' info' : '') + '" style="margin-top:10px"><b>' + T(ok ? 'Doğru!' : 'Yanlış.') + '</b> ' + esc(q[3]) + '</div><button class="btn pri" id="qnext" style="width:100%;margin-top:10px">' + T(qi === pool.length - 1 ? 'Sonucu gör' : 'Sonraki soru') + '</button>';
+                click(ok ? 1200 : 300, 0.12);
+                $('#qnext').onclick = function () { qi++; show(); };
+              };
+            });
+            st.scrollIntoView({ block: 'start' });
+          }
+          show();
+        };
+      }
+    };
+  };
+
   // ---------- Yönlendirici ----------
   var stopFns = [];
   function route() {
@@ -1400,7 +1580,7 @@
     var needGPS = /^(home|konum|telsiz|harita)$/.test(r);
     if (!needGPS && ov.hidden && !store.get('rec', false)) stopGPS();
     $('#main').innerHTML = view.html;
-    var tabR = r.indexOf('g-') === 0 || /^(ilk|afet|yasam|deniz|mors|telsiz|gok|hava|canta|hakkinda)$/.test(r) ? 'rehber' : r;
+    var tabR = r.indexOf('g-') === 0 || /^(ilk|afet|yasam|deniz|mors|telsiz|gok|hava|tatbikat|canta|hakkinda)$/.test(r) ? 'rehber' : r;
     $$('#tabs a, #side a').forEach(function (a) {
       var ar = a.getAttribute('data-r'), on = ar === r || (a.parentNode.id === 'tabs' && ar === tabR) || (a.parentNode.id === 'side' && r.indexOf('g-') === 0 && ar === (GUIDES.filter(function (x) { return 'g-' + x.id === r; })[0] || {}).cat);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
