@@ -90,7 +90,7 @@
   var FILE_MODE = location.protocol === 'file:';
   var IN_FRAME = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
 
-  var VER = '1.8';
+  var VER = '1.9';
   // ---------- Kalıcı durum ----------
   var S = {
     pos: store.get('pos', null),       // son GPS konumu
@@ -1122,7 +1122,7 @@
         '<div><div class="eyebrow">AY <span class="tag">HESAP</span></div><h3 style="font-size:1.3em">' + Hesap.moonName(m.phase) + ' · %' + Math.round(lit * 100) + '</h3>' +
         '<p class="mute small">Dolunay: ' + dstr(np.full) + '<br>Yeni ay: ' + dstr(np.nw) + '</p><p class="mute small" style="margin-top:4px">Dolunay gecesi araziyi aydınlatır; yeni ayda yıldızlar en iyi görünür.</p></div></div>' +
         '<p class="src" style="margin-top:8px"><span>Saatler, tarih ve konumdan astronomik formülle cihazda hesaplanır (±1–2 dk).</span> <span>Konum:</span> <span>' + esc(h.src) + '</span> · <a href="#konum">değiştir</a></p>' +
-        '<h2>Bulutlardan hava tahmini</h2><div class="list">' + CLOUDS.map(function (c) { return '<div class="row"><span class="grow"><b>' + esc(c[0]) + '</b><small>' + esc(c[1]) + '</small></span></div>'; }).join('') + '</div>' +
+        '<h2>Bulutlardan hava tahmini</h2><div class="list">' + CLOUDS.map(function (c, i) { return '<div class="row cloudrow">' + (window.CLOUD_ART && CLOUD_ART[i] ? CLOUD_ART[i] : '') + '<span class="grow"><b>' + esc(c[0]) + '</b><small>' + esc(c[1]) + '</small></span></div>'; }).join('') + '</div>' +
         '<h2>Bofor rüzgâr ölçeği · gözle tahmin</h2><div class="card" style="padding:4px 12px"><div class="scroll"><table><thead><tr><th>Bofor</th><th>Knot</th><th>Ad</th><th>Denizde ve karada görünüm</th></tr></thead><tbody>' +
         BEAUFORT.map(function (b) { var c = b[0] <= 3 ? '#5FD39A' : b[0] <= 5 ? '#FFD166' : b[0] <= 7 ? '#F08A5D' : '#FF7A7A'; return '<tr><td><span class="mono" style="display:inline-block;min-width:30px;text-align:center;border-radius:6px;padding:2px 6px;background:' + c + ';color:#0E1110;font-weight:800">' + b[0] + '</span></td><td class="mono">' + b[1] + '</td><td>' + b[2] + '</td><td class="mute">' + b[3] + '</td></tr>'; }).join('') +
         '</tbody></table></div></div><p class="small mute" style="margin-top:8px">1 knot = 1,85 km/sa. Küçük tekneler için Bofor 5 ve üstü tehlikelidir. Türkiye kıyılarında gelgit yalnızca 10–40 cm’dir; deniz seviyesini asıl rüzgâr ve basınç değiştirir.</p>' +
@@ -1139,7 +1139,7 @@
                 '<div class="card"><p class="small mute">Ölçüm gerekmez. Gökyüzüne ve çevrene bak, gördüklerine dokun; uygulama ne yapman gerektiğini söyler.</p>' +
         '<div id="wxres" style="margin:12px 0" aria-live="polite"></div><div class="list" id="wxlist"></div>' +
         '<div class="btns" style="margin-top:10px"><button class="btn" id="wxclr">Temizle</button></div></div>' +
-        '<h2>Bulut türleri ne anlatır?</h2><div class="list">' + CLOUDS.map(function (c) { return '<div class="row"><span class="grow"><b>' + esc(c[0]) + '</b><small>' + esc(c[1]) + '</small></span></div>'; }).join('') + '</div>' +
+        '<h2>Bulut türleri ne anlatır?</h2><div class="list">' + CLOUDS.map(function (c, i) { return '<div class="row cloudrow">' + (window.CLOUD_ART && CLOUD_ART[i] ? CLOUD_ART[i] : '') + '<span class="grow"><b>' + esc(c[0]) + '</b><small>' + esc(c[1]) + '</small></span></div>'; }).join('') + '</div>' +
         '<p class="src">Bu bir hava tahmini değildir; dağcı ve denizcilerin kullandığı gözlem işaretlerine dayanır. Rüzgâr şiddeti için <a href="#gok">Gök & hava › Bofor ölçeği</a>.</p>',
       bind: function () {
         // Hava bozulma işaretleri: [metin, puan]; kesin fırtına işaretleri 'f' ile

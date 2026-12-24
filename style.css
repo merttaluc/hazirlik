@@ -173,3 +173,7 @@ th{color:var(--mute);font-weight:600;font-size:.85em}
 .knot .p1{fill:none;stroke:#C9D0CC;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .knot .p2{fill:none;stroke:#7CC4FF;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .knot .hd1{fill:#C9D0CC}.knot .hd2{fill:#7CC4FF}
+.cloudrow{align-items:center;gap:14px}
+.cloudart{width:128px;height:80px;flex:none;border-radius:10px;display:block}
+@media(min-width:700px){.cloudart{width:176px;height:110px}}
+.artlbl{fill:#FFFFFF;font:700 10px system-ui;paint-order:stroke;stroke:rgba(0,0,0,.45);stroke-width:2px}

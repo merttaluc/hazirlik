@@ -1552,5 +1552,14 @@ var I18N_EN = {
 "ön kolunu kavra": "grip the forearm",
 "Kol, köprücük, omuz yaralanması": "Arm, collarbone, shoulder injury",
 "Yangın, trafik, yıkılma riski varsa": "If there is fire, traffic or collapse risk",
-"Sürüm # ·": "Version # ·"
+"Sürüm # ·": "Version # ·",
+"batı": "west",
+"doğu": "east",
+"rüzgâr": "wind",
+"Mavi gökte tabanı düz, kabarık beyaz bulutlar": "Fluffy white flat-based clouds in a blue sky",
+"Koyu mavi gökte yüksekte ince, tüy gibi beyaz çizgiler": "Thin, feathery white streaks high in a deep blue sky",
+"Gri tabakayla kaplı gökte soluk güneş ve çevresinde halka": "Pale sun with a ring around it in a sky covered by a grey layer",
+"Kule gibi yükselen, tepesi düz örs şeklinde koyu bulut, altında yağmur ve şimşek": "Towering dark cloud with a flat anvil top, rain and lightning below",
+"Akşam batıda kızıl gökyüzü ve batan güneş": "Red evening sky in the west with the setting sun",
+"Sabah doğuda kızıl gökyüzü, doğan güneş ve dönen rüzgâr": "Red morning sky in the east, rising sun and shifting wind"
 };
