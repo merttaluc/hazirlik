@@ -1,6 +1,6 @@
 // Hazırlık — tüm dosyaları cihaza kaydeder, sonra internetsiz çalışır.
-var CACHE = 'hazirlik-v12';
-var FILES = ['./', 'index.html', 'style.css', 'app.js', 'data.js', 'hesap.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'harita-veri.js', 'uyanik.mp4', 'qr.js', 'dugum.js', 'i18n-en.js', 'ilce-veri.js', 'bulut.js'];
+var CACHE = 'hazirlik-v13';
+var FILES = ['./', 'index.html', 'style.css', 'app.js', 'data.js', 'hesap.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'harita-veri.js', 'uyanik.mp4', 'qr.js', 'dugum.js', 'i18n-en.js', 'ilce-veri.js', 'bulut.js', 'fonts/atkinson-hyperlegible-latin-400-normal.woff2', 'fonts/atkinson-hyperlegible-latin-700-normal.woff2', 'fonts/atkinson-hyperlegible-latin-ext-400-normal.woff2', 'fonts/atkinson-hyperlegible-latin-ext-700-normal.woff2', 'fonts/barlow-condensed-latin-600-normal.woff2', 'fonts/barlow-condensed-latin-800-normal.woff2', 'fonts/barlow-condensed-latin-ext-600-normal.woff2', 'fonts/barlow-condensed-latin-ext-800-normal.woff2'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });

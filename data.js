@@ -1,4 +1,4 @@
-// Hazırlık — çevrimdışı içerik. Tüm metinler cihazda tutulur.
+// Cansimidi — çevrimdışı içerik. Tüm metinler cihazda tutulur.
 // Adım biçimi: [başlık, açıklama]; {g:'Grup başlığı'} bölüm açar.
 // Kaynak notu her rehberin altında gösterilir.
 

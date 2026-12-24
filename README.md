@@ -1,4 +1,4 @@
-# Hazırlık — çevrimdışı acil durum uygulaması
+# Cansimidi — çevrimdışı acil durum uygulaması
 
 İnternet olmadan çalışan ilk yardım, afet, SOS, mors, telsiz, konum/pusula, gök ve hazırlık rehberi.
 Hesap yok, sunucu yok, takip yok. Bütün veriler cihazda kalır.
@@ -37,6 +37,16 @@ Tarayıcıda http://localhost:8000 adresini aç.
 - Mikrofonla mors dinleyip çözme (deneysel)
 - 46 rehber konusu (23 ilk yardım, 13 afet, 10 hayatta kalma)
 - iPhone: sessiz moddayken de ses, ekranı açık tutma, ilk açılışta "Ana Ekrana Ekle" rehberi
+
+## Sürüm 2.1'de eklenenler
+- Yeni ad: **Cansimidi**. Yeni logo (kalkan ve ışık), kırmızı ana renk
+- Gömülü yazı tipleri: Atkinson Hyperlegible (metin), Barlow Condensed (başlık), SIL OFL 1.1
+
+## Sürüm 2.0'da eklenenler
+- Güvendeyim / Yardım lazım: aile planındaki numaralara konumlu SMS
+- 53 rehbere "30 saniyede" özet ve öncelik; rehber filtreleri
+- Deprem tatbikatı ve açıklamalı bilgi testi
+- Renkli modüller
 
 ## Sürüm 1.4'te eklenenler
 - Haritada 973 ilçenin sınırları ve adları

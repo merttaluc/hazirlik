@@ -1,4 +1,4 @@
-// Hazırlık — çevrimdışı acil durum uygulaması
+// Cansimidi — çevrimdışı acil durum uygulaması
 // Saf JavaScript; sunucu, hesap ya da takip yok. Veriler yalnızca bu cihazda saklanır.
 (function () {
   'use strict';
@@ -57,7 +57,7 @@
         else r.addedNodes.forEach(function (n) { trTree(n); });
       });
     }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: TR_ATTR });
-    document.title = 'Hazırlık · Preparedness';
+    document.title = 'Cansimidi';
     addEventListener('DOMContentLoaded', function () { trTree(document.body); });
     trTree(document.body);
   }
@@ -96,7 +96,8 @@
   var FILE_MODE = location.protocol === 'file:';
   var IN_FRAME = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
 
-  var VER = '2.0';
+  var VER = '2.1';
+  var LOGO = '<svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><path d="M256 58 L420 120 V246 C420 350 350 424 256 458 C162 424 92 350 92 246 V120 Z" fill="#E5484D"/><g stroke="#FFFFFF" stroke-width="22" stroke-linecap="round"><path d="M256 150V178M256 322V350M156 250H184M328 250H356M185 179 205 199M307 301 327 321M327 179 307 199M205 301 185 321"/></g><circle cx="256" cy="250" r="48" fill="#FFFFFF"/><circle cx="256" cy="250" r="23" fill="#FFE3A3"/></svg>';
   // ---------- Kalıcı durum ----------
   var S = {
     pos: store.get('pos', null),       // son GPS konumu
@@ -364,8 +365,8 @@
   function smsBody(kind, p) {
     var pos = p ? T('Konumum:') + ' ' + Hesap.toDMS(p.lat, p.lon) + ' (' + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) + '), ±' + Math.round(p.acc) + ' m, ' + hm(new Date(p.t)) + '. https://maps.google.com/?q=' + p.lat.toFixed(5) + ',' + p.lon.toFixed(5)
       : T('Konum alınamadı.');
-    if (kind === 'drill') return T('TATBİKAT – bu gerçek değil.') + ' ' + T('GÜVENDEYİM.') + ' ' + pos + ' (' + T('Hazırlık') + ')';
-    return (kind === 'ok' ? T('GÜVENDEYİM.') : T('YARDIM LAZIM! Lütfen 112’ye bildir.')) + ' ' + pos + ' (' + T('Hazırlık') + ')';
+    if (kind === 'drill') return T('TATBİKAT – bu gerçek değil.') + ' ' + T('GÜVENDEYİM.') + ' ' + pos + ' (Cansimidi)';
+    return (kind === 'ok' ? T('GÜVENDEYİM.') : T('YARDIM LAZIM! Lütfen 112’ye bildir.')) + ' ' + pos + ' (Cansimidi)';
   }
   function smsSend(kind, btn) {
     var nums = smsNumbers();
@@ -463,7 +464,7 @@
       g.fillStyle = '#F2F4F3'; g.font = '700 62px -apple-system, system-ui, sans-serif'; y = wrapText(g, r[1], x, y, mw, 74) + 30;
     });
     g.fillStyle = '#C62828'; g.font = '800 64px -apple-system, system-ui, sans-serif'; g.fillText('112', x, H - 170);
-    g.fillStyle = '#9AA39E'; g.font = '500 34px -apple-system, system-ui, sans-serif'; g.fillText(T('Hazırlık · tıbbi bilgi kartı'), x + 170, H - 180);
+    g.fillStyle = '#9AA39E'; g.font = '500 34px -apple-system, system-ui, sans-serif'; g.fillText(T('Cansimidi · tıbbi bilgi kartı'), x + 170, H - 180);
     return c;
   }
   function openLockImage() {
@@ -519,7 +520,7 @@
     ['canta', 'Çantam & plan', 'bag'], ['araclar', 'Araçlar', 'tool'], ['ara', 'Ara', 'search']
   ];
   var TABS = [['home', 'Ana', 'home'], ['rehber', 'Rehber', 'book'], ['harita', 'Harita', 'map'], ['konum', 'Konum', 'pin'], ['araclar', 'Araçlar', 'tool'], ['ara', 'Ara', 'search']];
-  $('#side').innerHTML = '<div class="brand">HAZIRLIK</div>' + NAV.map(function (n) { return '<a href="#' + n[0] + '" data-r="' + n[0] + '">' + ic(n[2]) + n[1] + '</a>'; }).join('');
+  $('#side').innerHTML = '<div class="brand">' + LOGO + 'CANSİMİDİ</div>' + NAV.map(function (n) { return '<a href="#' + n[0] + '" data-r="' + n[0] + '">' + ic(n[2]) + n[1] + '</a>'; }).join('');
   $('#tabs').innerHTML = TABS.map(function (n) { return '<a href="#' + n[0] + '" data-r="' + n[0] + '">' + ic(n[2]) + n[1] + '</a>'; }).join('');
 
   function header(title, eyebrow, back) {
@@ -538,7 +539,7 @@
       ['afet', 'Afet rehberi', 'Deprem, sel, yangın', 'quake', '#FFD166'],
       ['harita', 'Harita', 'Çevrimdışı Türkiye, iz kaydı', 'map', '#7CC4FF'],
       ['konum', 'Konum & pusula', 'GPS, MGRS, hedefe yön', 'pin', '#9FC3E8'],
-      ['mors', 'Mors & sinyal', 'Fener, ses, ekran', 'morse', '#F5A524'],
+      ['mors', 'Mors & sinyal', 'Fener, ses, ekran', 'morse', '#E5484D'],
       ['telsiz', 'Telsiz', 'Frekans, Mayday, fonetik', 'radio', '#B9A4FF'],
       ['hava', 'Hava bozuyor mu?', 'Gözlemle fırtına uyarısı', 'cloud', '#7CC4FF'],
       ['tatbikat', 'Tatbikat & test', 'Deprem tatbikatı, bilgi testi', 'check', '#5FD39A'],
@@ -548,12 +549,12 @@
       ['araclar', 'Araçlar', 'Fener, siren, gece modu', 'tool', '#C9D0CC']
     ];
     return {
-      html: '<div class="top"><div class="grow"><div class="eyebrow">ÇEVRİMDIŞI ACİL DURUM REHBERİ</div><h1>Hazırlık</h1></div>' +
+      html: '<div class="top"><div class="grow"><div class="eyebrow">ÇEVRİMDIŞI ACİL DURUM REHBERİ</div><h1 class="brandh">' + LOGO + 'Cansimidi</h1></div>' +
         '<button class="iconbtn" id="langbtn" data-notr aria-label="' + (LANG === 'tr' ? 'Switch to English' : 'Türkçeye geç') + '" style="font-weight:800;font-size:14px;margin-right:8px">' + (LANG === 'tr' ? 'EN' : 'TR') + '</button>' +
         '<button class="iconbtn" id="nightbtn" aria-label="Gece modu (kırmızı ekran)" aria-pressed="' + document.documentElement.classList.contains('night') + '">' + ic('moon') + '</button></div>' +
         '<div class="chips" id="chips"></div>' +
         (IOS && !STANDALONE && !IN_FRAME && !store.get('iosTip', false) ?
-          '<div class="banner" id="iosTip"><div class="grow"><b>iPhone’a kur, internetsiz çalışsın</b><ol style="margin:6px 0 0;padding-left:20px;font-size:.92em"><li>Safari’de alttaki <b>Paylaş</b> düğmesine dokun (kare ve yukarı ok).</li><li><b>Ana Ekrana Ekle</b>’yi seç, <b>Ekle</b>’ye dokun.</li><li>Ana ekrandaki <b>Hazırlık</b> simgesinden aç. Artık uçak modunda da çalışır.</li></ol></div><button class="pill" id="iosTipX">Tamam</button></div>' : '') +
+          '<div class="banner" id="iosTip"><div class="grow"><b>iPhone’a kur, internetsiz çalışsın</b><ol style="margin:6px 0 0;padding-left:20px;font-size:.92em"><li>Safari’de alttaki <b>Paylaş</b> düğmesine dokun (kare ve yukarı ok).</li><li><b>Ana Ekrana Ekle</b>’yi seç, <b>Ekle</b>’ye dokun.</li><li>Ana ekrandaki <b>Cansimidi</b> simgesinden aç. Artık uçak modunda da çalışır.</li></ol></div><button class="pill" id="iosTipX">Tamam</button></div>' : '') +
         '<section class="sos" aria-label="Acil durum"><button class="sosbtn" id="sosbtn">SOS</button><div class="txt"><h3>Acil durum modu</h3>' +
         '<p class="mute small">Ekran ve fener SOS ritminde yanıp söner, ekranda konumun büyük yazılır. İstersen siren de çalar.</p></div>' +
         '<div class="call"><a class="callbtn" href="tel:112">112<span>Tüm acil durumlar</span></a><a class="callbtn" href="tel:114">114<span>Zehir danışma</span></a></div></section>' +
@@ -620,7 +621,7 @@
         '<div class="list" id="glist"></div>' +
         '<h2>Araçlar ve bilgiler</h2><div class="grid">' + [
           ['tatbikat', 'Tatbikat & test', 'Deprem tatbikatı, bilgi testi', 'check', '#5FD39A'], ['hava', 'Hava bozuyor mu?', 'Gözlemle fırtına uyarısı', 'cloud', '#7CC4FF'],
-          ['mors', 'Mors & sinyal', 'Çevirici, işaretler', 'morse', '#F5A524'], ['telsiz', 'Telsiz', 'Frekans, Mayday', 'radio', '#B9A4FF'],
+          ['mors', 'Mors & sinyal', 'Çevirici, işaretler', 'morse', '#E5484D'], ['telsiz', 'Telsiz', 'Frekans, Mayday', 'radio', '#B9A4FF'],
           ['gok', 'Gök & hava', 'Güneş, ay, Bofor', 'sky', '#5FD3C6'], ['canta', 'Çantam & plan', 'Çanta, tıbbi kart, aile', 'bag', '#5FD39A']
         ].map(tile).join('') + '</div>',
       bind: function () {
@@ -836,7 +837,7 @@
   };
 
   V.telsiz = function () {
-    var col = { acil: '#E5484D', pmr: '#F5A524', amator: '#7CC4FF', genel: '#A3ABA6' };
+    var col = { acil: '#E5484D', pmr: '#E5484D', amator: '#7CC4FF', genel: '#A3ABA6' };
     return {
       html: header('Telsiz', 'FREKANSLAR VE USUL', 'rehber') +
         '<div class="card" style="padding:4px 12px"><div class="scroll"><table><thead><tr><th>Kanal</th><th>Kullanım</th><th>Frekans</th></tr></thead><tbody>' +
@@ -868,7 +869,7 @@
         '<div class="compass" style="margin-top:8px"><svg viewBox="0 0 200 200" role="img" aria-label="Pusula"><circle cx="100" cy="100" r="96" fill="#0E1110" stroke="#262C29" stroke-width="2"/>' +
         '<g id="rose">' + (function (L) { return [L.N, L.E, L.S, L.W]; })(Hesap.L()).map(function (l, i) { var a = i * 90 * Math.PI / 180; return '<text x="' + (100 + 48 * Math.sin(a)) + '" y="' + (106 - 48 * Math.cos(a)) + '" text-anchor="middle" font-size="18" font-weight="800" fill="' + (i === 0 ? '#E5484D' : '#C9D0CC') + '" font-family="system-ui">' + l + '</text>'; }).join('') +
         Array.apply(null, Array(36)).map(function (_, i) { var a = i * 10 * Math.PI / 180, r1 = i % 9 === 0 ? 62 : 66; return '<line x1="' + (100 + r1 * Math.sin(a)) + '" y1="' + (100 - r1 * Math.cos(a)) + '" x2="' + (100 + 70 * Math.sin(a)) + '" y2="' + (100 - 70 * Math.cos(a)) + '" stroke="#3A4440" stroke-width="2"/>'; }).join('') +
-        '</g><g id="tgt" style="display:none"><path d="M100 30l10 22h-20z" fill="#5FD39A"/></g><path d="M100 14l8 14h-16z" fill="#F5A524"/><circle cx="100" cy="100" r="4" fill="#E8ECE9"/></svg></div>' +
+        '</g><g id="tgt" style="display:none"><path d="M100 30l10 22h-20z" fill="#5FD39A"/></g><path d="M100 14l8 14h-16z" fill="#E5484D"/><circle cx="100" cy="100" r="4" fill="#E8ECE9"/></svg></div>' +
         '<div class="big" id="hdg">—</div><div class="small" id="tgtinfo" style="min-height:1.5em;color:var(--green)"></div><button class="btn" id="cmpgo" style="width:100%">Pusulayı aç</button>' +
         '<p class="small mute" style="margin-top:8px;text-align:left">Sarı ok telefonun baktığı yön, yeşil ok seçtiğin hedef. Manyetik kuzeyi gösterir; Türkiye’de gerçek kuzey bundan ~5–6° batıdadır. Telefonu yatay tut, metalden uzak dur; sapma olursa havada 8 çiz.</p></div></div>' +
         '<h2>İşaret noktaları <span class="tag saved">CİHAZDA KAYITLI</span></h2>' +
@@ -964,12 +965,12 @@
         '<div class="card legend" id="legend" hidden>' + [
           ['<circle cx="12" cy="12" r="6" fill="#7CC4FF" stroke="#0E1110" stroke-width="2"/>', 'Sen (halka: konumun kesinliği)'],
           ['<path d="M12 18 5 5h14z" fill="#B9A4FF"/>', 'Kayıtlı işaret noktası'], ['<path d="M12 18 5 5h14z" fill="#5FD39A"/>', 'Hedef (kesik yeşil çizgi: hedefe doğru)'],
-          ['<path d="M2 18 10 8l5 6 7-9" stroke="#F5A524" stroke-width="3" fill="none"/>', 'İz kaydın'], ['<rect x="7" y="7" width="10" height="10" fill="#F5A524"/>', 'İzin başladığı yer'],
+          ['<path d="M2 18 10 8l5 6 7-9" stroke="#E5484D" stroke-width="3" fill="none"/>', 'İz kaydın'], ['<rect x="7" y="7" width="10" height="10" fill="#E5484D"/>', 'İzin başladığı yer'],
           ['<path d="M2 12h20" stroke="#E0913A" stroke-width="3"/>', 'Otoyol / ana yol'], ['<path d="M2 12h20" stroke="#B8925E" stroke-width="2"/>', 'Diğer yol'],
           ['<path d="M2 12h20" stroke="#8B9690" stroke-width="2" stroke-dasharray="5 3"/>', 'Demiryolu'], ['<rect x="3" y="5" width="18" height="14" fill="rgba(201,150,80,.45)"/>', 'Şehir yerleşim alanı'],
           ['<path d="M2 14c5-6 9 4 20-4" stroke="#2C5A78" stroke-width="2" fill="none"/>', 'Nehir'], ['<rect x="3" y="5" width="18" height="14" fill="#16303F"/>', 'Göl'],
           ['<path d="M2 12h20" stroke="#8E7F69" stroke-width="2"/>', 'İl sınırı'], ['<path d="M2 12h20" stroke="#CDBFA6" stroke-width="1.2" stroke-dasharray="3 2"/>', 'İlçe sınırı'], ['<path d="M12 4l7 13H5z" fill="#D9C9A3"/>', 'Dağ zirvesi ve yüksekliği'], ['<rect x="3" y="3" width="18" height="18" rx="3" fill="#1F8F4E"/><circle cx="9" cy="9" r="2" fill="#fff"/><circle cx="15" cy="9" r="2" fill="#fff"/><rect x="6" y="12" width="5" height="6" fill="#fff"/><rect x="13" y="12" width="5" height="6" fill="#fff"/>', 'Kaydettiğin afet toplanma alanı'],
-          ['<path d="M2 12h20M12 2v20" stroke="rgba(245,165,36,.7)" stroke-width="1"/>', 'Koordinat çizgisi (enlem ─, boylam │)']
+          ['<path d="M2 12h20M12 2v20" stroke="rgba(229,72,77,.7)" stroke-width="1"/>', 'Koordinat çizgisi (enlem ─, boylam │)']
         ].map(function (l) { return '<div class="lrow"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">' + l[0] + '</svg><span>' + l[1] + '</span></div>'; }).join('') + '</div>' +
         '<div class="card" id="mapinfo" style="margin-top:10px"><p class="small mute">Bir noktaya dokun: koordinatını, sana uzaklığını gör; işaret noktası olarak kaydet.</p></div>' +
         '<h2>İz kaydı <span class="tag sensor">GPS</span></h2><div class="card"><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
@@ -1001,10 +1002,10 @@
         var THEMES = {
           gunduz: { sea: '#AFD3EA', land: '#E7E3DA', landLine: '#B9B2A4', prov: ['#F7F2E4', '#F1ECDC', '#F9F5EA', '#EEE8D6', '#F4EFE0'], provLine: '#8E7F69', distLine: '#CDBFA6',
             urb: 'rgba(236,190,120,.55)', lake: '#AFD3EA', riv: '#5E9DCB', coast: '#5D8FB3', rail: '#6E6E6E', road1: '#E07B1F', road2: '#E9A94C', road3: '#C9A27A', casing: '#FFFFFF',
-            txt: '#26231E', halo: 'rgba(255,255,255,.92)', provTxt: '#7A6448', distTxt: '#4D4A44', ctyTxt: '#8D877C', seaTxt: '#2F6C99', mtnTxt: '#8A7254', peak: '#7B5A2E', grid: 'rgba(190,110,10,.35)', gridTxt: '#A35E06', dot: '#26231E' },
+            txt: '#26231E', halo: 'rgba(255,255,255,.92)', provTxt: '#7A6448', distTxt: '#4D4A44', ctyTxt: '#8D877C', seaTxt: '#2F6C99', mtnTxt: '#8A7254', peak: '#7B5A2E', grid: 'rgba(179,38,30,.30)', gridTxt: '#B3261E', dot: '#26231E' },
           gece: { sea: '#0F1B24', land: '#111413', landLine: '#2A302D', prov: ['#232C28', '#27302B', '#212A25', '#2A322C', '#252E29'], provLine: '#6A7D73', distLine: '#36423C',
             urb: 'rgba(201,150,80,.3)', lake: '#16303F', riv: '#2C5A78', coast: '#4A7A95', rail: '#8B9690', road1: '#E0913A', road2: '#B8925E', road3: '#8C7A62', casing: 'rgba(0,0,0,.5)',
-            txt: '#E8ECE9', halo: 'rgba(14,17,16,.88)', provTxt: '#A9B6AE', distTxt: '#8E9892', ctyTxt: '#6E7872', seaTxt: '#5E8FAD', mtnTxt: '#7F948A', peak: '#D9C9A3', grid: 'rgba(245,165,36,.18)', gridTxt: 'rgba(245,165,36,.9)', dot: '#E8ECE9' }
+            txt: '#E8ECE9', halo: 'rgba(14,17,16,.88)', provTxt: '#A9B6AE', distTxt: '#8E9892', ctyTxt: '#6E7872', seaTxt: '#5E8FAD', mtnTxt: '#7F948A', peak: '#D9C9A3', grid: 'rgba(229,72,77,.18)', gridTxt: 'rgba(229,72,77,.9)', dot: '#E8ECE9' }
         };
         var C = THEMES.gunduz, boxes = [];
         // Yazı yerleştirme: çakışan yazılar atlanır (force: kullanıcı işaretleri her zaman yazılır)
@@ -1078,8 +1079,8 @@
           }
           // ---- kullanıcı katmanı: iz, hedef, işaretler, sen (yazılar önce yer kapsın) ----
           var tr = store.get('track', []), target = getTarget(), me = S.pos;
-          if (tr.length > 1) { ctx.strokeStyle = '#F5A524'; ctx.lineWidth = 4; ctx.beginPath(); tr.forEach(function (t, i) { var q = px(t[1], t[0]); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.stroke();
-            var s0 = px(tr[0][1], tr[0][0]); ctx.fillStyle = '#F5A524'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.fillRect(s0[0] - 6, s0[1] - 6, 12, 12); ctx.strokeRect(s0[0] - 6, s0[1] - 6, 12, 12); }
+          if (tr.length > 1) { ctx.strokeStyle = '#E5484D'; ctx.lineWidth = 4; ctx.beginPath(); tr.forEach(function (t, i) { var q = px(t[1], t[0]); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.stroke();
+            var s0 = px(tr[0][1], tr[0][0]); ctx.fillStyle = '#E5484D'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.fillRect(s0[0] - 6, s0[1] - 6, 12, 12); ctx.strokeRect(s0[0] - 6, s0[1] - 6, 12, 12); }
           if (target && me) { var a = px(me.lon, me.lat), b2 = px(target.lon, target.lat); ctx.setLineDash([7, 6]); ctx.strokeStyle = '#1E9E57'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke(); ctx.setLineDash([]); }
           store.get('wps', []).forEach(function (w) { var q = px(w.lon, w.lat), on = isTarget(w, target);
             if (w.kind === 'toplanma') { ctx.fillStyle = '#1F8F4E'; ctx.strokeStyle = on ? '#5FD39A' : '#FFFFFF'; ctx.lineWidth = 3; ctx.beginPath(); ctx.rect(q[0] - 11, q[1] - 24, 22, 22); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(q[0] - 4, q[1] - 17, 2.2, 0, 7); ctx.arc(q[0] + 4, q[1] - 17, 2.2, 0, 7); ctx.fill(); ctx.fillRect(q[0] - 7, q[1] - 13, 6, 8); ctx.fillRect(q[0] + 1, q[1] - 13, 6, 8); label(w.name, q[0], q[1] - 34, '700 13px system-ui', '#16803F', true); return; }
@@ -1166,8 +1167,8 @@
           var tr = store.get('track', []), wps = store.get('wps', []);
           var x = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Hazirlik" xmlns="http://www.topografix.com/GPX/1/1">\n' +
             wps.map(function (w) { return '<wpt lat="' + w.lat.toFixed(6) + '" lon="' + w.lon.toFixed(6) + '"><name>' + esc(w.name) + '</name></wpt>\n'; }).join('') +
-            '<trk><name>Hazırlık izi</name><trkseg>\n' + tr.map(function (t) { return '<trkpt lat="' + t[0] + '" lon="' + t[1] + '">' + (t[3] != null ? '<ele>' + t[3] + '</ele>' : '') + '<time>' + new Date(t[2]).toISOString() + '</time></trkpt>'; }).join('\n') + '\n</trkseg></trk>\n</gpx>\n';
-          shareFile('hazirlik-iz.gpx', 'application/gpx+xml', x, this);
+            '<trk><name>Cansimidi izi</name><trkseg>\n' + tr.map(function (t) { return '<trkpt lat="' + t[0] + '" lon="' + t[1] + '">' + (t[3] != null ? '<ele>' + t[3] + '</ele>' : '') + '<time>' + new Date(t[2]).toISOString() + '</time></trkpt>'; }).join('\n') + '\n</trkseg></trk>\n</gpx>\n';
+          shareFile('cansimidi-iz.gpx', 'application/gpx+xml', x, this);
         };
         $('#trclr').onclick = function () { var b = this; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Emin misin? Tekrar dokun'; return; } store.set('track', []); delete b.dataset.sure; b.textContent = 'İzi sil'; stats(); redraw(); };
         liveHook = function () { stats(); redraw(); };
@@ -1325,7 +1326,7 @@
         '<button class="tile" id="t_white"><span class="ic">' + ic('sky') + '</span><b>Ekran feneri</b><small>Beyaz tam ekran</small></button>' +
         '<button class="tile" id="t_red"><span class="ic" style="color:#FF7A7A">' + ic('moon') + '</span><b>Kırmızı ışık</b><small>Gece görüşünü korur</small></button>' +
         '<button class="tile" id="t_siren"><span class="ic" style="color:#FF7A7A">' + ic('radio') + '</span><b>Siren</b><small id="t_siren_s">Kapalı</small></button>' +
-        '<button class="tile" id="t_whistle"><span class="ic" style="color:#F5A524">' + ic('morse') + '</span><b>Düdük</b><small id="t_wh_s">3 kısa = imdat</small></button>' +
+        '<button class="tile" id="t_whistle"><span class="ic" style="color:#E5484D">' + ic('morse') + '</span><b>Düdük</b><small id="t_wh_s">3 kısa = imdat</small></button>' +
         '<button class="tile" id="t_sos"><span class="ic" style="color:#FF7A7A">' + ic('aid') + '</span><b>SOS modu</b><small>Işık + konum</small></button>' +
         '</div>' +
         '<h2>Dil · Language</h2><div class="btns"><button class="btn' + (LANG === 'tr' ? ' on' : '') + '" id="l_tr" data-notr>Türkçe</button><button class="btn' + (LANG === 'en' ? ' on' : '') + '" id="l_en" data-notr>English</button></div>' +
@@ -1365,7 +1366,7 @@
         $('#inst').onclick = function () { if (installEvt) { installEvt.prompt(); installEvt = null; this.hidden = true; } };
         $('#bkout').onclick = function () {
           var d = {}; try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('hz.') === 0) d[k] = localStorage.getItem(k); }); } catch (e) {}
-          shareFile('hazirlik-yedek-' + new Date().toISOString().slice(0, 10) + '.json', 'application/json', JSON.stringify({ app: 'hazirlik', v: 1, data: d }), this);
+          shareFile('cansimidi-yedek-' + new Date().toISOString().slice(0, 10) + '.json', 'application/json', JSON.stringify({ app: 'hazirlik', v: 1, data: d }), this);
         };
         $('#bkin').onchange = function () {
           var f = this.files && this.files[0], msg = $('#bkmsg'); if (!f) return;
@@ -1376,7 +1377,7 @@
               var n = 0; Object.keys(o.data).forEach(function (k) { if (k.indexOf('hz.') === 0 && typeof o.data[k] === 'string') { localStorage.setItem(k, o.data[k]); n++; } });
               S.pos = store.get('pos', null); S.manual = store.get('manual', null);
               msg.textContent = n + ' kayıt geri yüklendi.';
-            } catch (e) { msg.textContent = 'Bu dosya bir Hazırlık yedeği değil.'; }
+            } catch (e) { msg.textContent = 'Bu dosya bir Cansimidi yedeği değil.'; }
           };
           r.readAsText(f);
         };
@@ -1402,7 +1403,7 @@
         ['Koordinat dönüşümü (UTM, MGRS)', 'WGS84 formülleri', 'Çok yüksek'], ['Rehberler', 'Uygulamanın içine gömülü metinler', 'Kaynakları her sayfada yazılı'], ['Hava bozulma uyarısı', 'Senin gözlemlerin (bulut, rüzgâr, gök gürültüsü)', 'Yol gösterir; hava tahmini değildir'], ['Harita', 'Natural Earth verisi, uygulamaya gömülü', 'Genel yönelim için; patika ve sokak yok'], ['Afet toplanma alanları', 'Senin kaydettiğin noktalar', 'Resmi liste yalnızca e-Devlet sorgusunda; Konum › Afet toplanma alanlarım bölümünden ekle'], ['Hava tahmini', '—', 'İnternetsiz mümkün değil']].map(function (r) { return '<tr><td><b>' + r[0] + '</b></td><td class="mute">' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') +
       '</tbody></table></div></div>' +
       '<h2>Önemli</h2><div class="note">Bu uygulama bir başvuru kaynağıdır; ilk yardım eğitiminin, resmi uyarıların ve seyir haritalarının yerini tutmaz. Mümkün olan her durumda 112’yi ara. Bir ilk yardım kursuna katılmak en iyi hazırlıktır.</div>' +
-      '<h2>Kaynaklar</h2><div class="card small mute"><p>İlk yardım: ' + SRC_ILK + '</p><p style="margin-top:6px">Afet: ' + SRC_AFET + '</p><p style="margin-top:6px">Yer-hava işaretleri: ICAO Ek 12. Bofor ölçeği: Dünya Meteoroloji Örgütü. Şamandıralar: IALA A bölgesi.</p><p style="margin-top:6px">Harita verisi: Natural Earth (kamu malı). İlçe sınırları: © OpenStreetMap katkıcıları, ODbL 1.0 (geoBoundaries üzerinden).</p><p style="margin-top:6px">Sürüm ' + VER + ' · Hesap yok, sunucu yok, takip yok.</p></div>' };
+      '<h2>Kaynaklar</h2><div class="card small mute"><p>İlk yardım: ' + SRC_ILK + '</p><p style="margin-top:6px">Afet: ' + SRC_AFET + '</p><p style="margin-top:6px">Yer-hava işaretleri: ICAO Ek 12. Bofor ölçeği: Dünya Meteoroloji Örgütü. Şamandıralar: IALA A bölgesi.</p><p style="margin-top:6px">Yazı tipleri: Atkinson Hyperlegible ve Barlow Condensed (SIL Open Font License 1.1).</p><p style="margin-top:6px">Harita verisi: Natural Earth (kamu malı). İlçe sınırları: © OpenStreetMap katkıcıları, ODbL 1.0 (geoBoundaries üzerinden).</p><p style="margin-top:6px">Sürüm ' + VER + ' · Hesap yok, sunucu yok, takip yok.</p></div>' };
   };
 
   V.ara = function () {

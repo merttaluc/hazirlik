@@ -1,4 +1,4 @@
-// Hazırlık — English translations. Keys are the Turkish texts; # stands for any number.
+// Cansimidi — English translations. Keys are the Turkish texts; # stands for any number.
 var I18N_EN = {
 "# KONU": "# TOPICS",
 "# MHz": "# MHz",
@@ -1176,7 +1176,7 @@ var I18N_EN = {
 "Konumum": "My location",
 "Konumum:": "My location:",
 "Konum:": "Position:",
-"Hazırlık · tıbbi bilgi kartı": "Hazırlık · medical ID card",
+"Cansimidi · tıbbi bilgi kartı": "Cansimidi · medical ID card",
 "Dolunay:": "Full moon:",
 "Yeni ay:": "New moon:",
 "Hedef:": "Target:",
@@ -1235,7 +1235,7 @@ var I18N_EN = {
 "Siren: açık": "Siren: on",
 "Silindi": "Deleted",
 "# kayıt geri yüklendi.": "# records restored.",
-"Bu dosya bir Hazırlık yedeği değil.": "This file is not a Hazırlık backup.",
+"Bu dosya bir Cansimidi yedeği değil.": "This file is not a Cansimidi backup.",
 "Dinleniyor… Telefonu ses kaynağına yaklaştır.": "Listening… Hold the phone close to the sound source.",
 "Dinlemeyi durdur": "Stop listening",
 "Bu görünümde mikrofon kullanılamıyor.": "The microphone is not available in this view.",
@@ -1390,7 +1390,7 @@ var I18N_EN = {
 "Örn: #": "e.g. #",
 "Aynı yerde #–# saatte bir ölçüp yaz. En az # ölçümle uygulama değişimi hesaplar: # saatte # hPa’dan hızlı düşüş fırtına habercisidir.": "Measure at the same place every #–# hours and enter it. With at least # readings the app calculates the change: a fall faster than # hPa in # hours warns of a storm.",
 "Değeri nereden okuyacağım?": "Where do I read the value?",
-"iPhone’da basınç sensörü var, ama Safari bunu web uygulamalarına açmıyor; bu yüzden Hazırlık sensörü kendisi okuyamaz. İnternet varken App Store’dan ücretsiz bir “barometre” ya da “altimetre” uygulaması indir: o uygulama sensörü internetsiz okur ve hPa değerini gösterir. Analog barometre, dağcı saati ya da telsizden duyduğun değer de olur. Okuduğun değeri buraya yaz; trend ve uyarıyı Hazırlık hesaplar.": "iPhones have a pressure sensor, but Safari does not open it to web apps, so Hazırlık cannot read it itself. While online, download a free “barometer” or “altimeter” app from the App Store: it reads the sensor offline and shows hPa. An analogue barometer, a hiking watch or a value heard on the radio also works. Enter the value here; Hazırlık calculates the trend and warning.",
+"iPhone’da basınç sensörü var, ama Safari bunu web uygulamalarına açmıyor; bu yüzden Cansimidi sensörü kendisi okuyamaz. İnternet varken App Store’dan ücretsiz bir “barometre” ya da “altimetre” uygulaması indir: o uygulama sensörü internetsiz okur ve hPa değerini gösterir. Analog barometre, dağcı saati ya da telsizden duyduğun değer de olur. Okuduğun değeri buraya yaz; trend ve uyarıyı Cansimidi hesaplar.": "iPhones have a pressure sensor, but Safari does not open it to web apps, so Cansimidi cannot read it itself. While online, download a free “barometer” or “altimeter” app from the App Store: it reads the sensor offline and shows hPa. An analogue barometer, a hiking watch or a value heard on the radio also works. Enter the value here; Cansimidi calculates the trend and warning.",
 "Önemli: Basınç yükseklikle de değişir (# m tırmanış ≈ # hPa düşüş). Karşılaştırma için hep aynı yerde ölç; yürüyüş sırasındaki düşüş fırtına değil, tırmanış olabilir.": "Important: pressure also changes with altitude (# m climb ≈ # hPa drop). Always measure at the same place; a drop while walking may be the climb, not a storm.",
 "Henüz ölçüm yok. İlk değeri aşağıya yaz.": "No readings yet. Enter the first value below.",
 "SON ÖLÇÜM": "LAST READING",
@@ -1802,5 +1802,6 @@ var I18N_EN = {
 "Sonraki soru": "Next question",
 "TATBİKAT – bu gerçek değil.": "DRILL – this is not real.",
 "Tatbikat ve bilgi testi": "Drill and knowledge quiz",
-"#/#": "#/#"
+"#/#": "#/#",
+"Yazı tipleri: Atkinson Hyperlegible ve Barlow Condensed (SIL Open Font License #).": "Fonts: Atkinson Hyperlegible and Barlow Condensed (SIL Open Font License #)."
 };
